@@ -1,0 +1,86 @@
+# Betrieb auf dem eigenen Server, Anleitung in DEPLOY.md.
+#
+#   A) Es läuft schon ein Traefik (Hostinger-Vorlage, Dokploy, Coolify):
+#        docker compose up -d --build
+#   B) Nackter Server ohne Reverse Proxy, Caddy holt das Zertifikat selbst:
+#        TRAEFIK_ENABLE=false docker compose --profile caddy up -d --build
+#
+# scripts/setup.sh erkennt den Fall und schreibt die .env.
+# Keine Datenbank, kein Volume: Räume leben nur im Speicher.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        BUILD_COMMIT: ${BUILD_COMMIT-}
+        BUILD_TIME: ${BUILD_TIME-}
+    image: turokkrieger:latest
+    container_name: turokkrieger
+    restart: unless-stopped
+    init: true
+    logging: *logging
+    environment:
+      PORT: 3000
+      MAX_PLAYERS: ${MAX_PLAYERS:-4}
+      MAX_ROOMS: ${MAX_ROOMS:-50}
+      MAX_PER_IP: ${MAX_PER_IP:-12}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${APP_MEM_LIMIT:-384m}
+    pids_limit: 128
+    ports:
+      # Nur auf dem Server selbst erreichbar. Nach außen geht es über den Reverse Proxy.
+      - "127.0.0.1:${APP_LOCAL_PORT:-3000}:3000"
+    networks: [turoknet]
+    labels:
+      # WebSockets reicht Traefik von sich aus durch, dafür ist nichts einzustellen.
+      - "traefik.enable=${TRAEFIK_ENABLE:-true}"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-turoknet}"
+      - "traefik.http.routers.turokkrieger.rule=Host(`${DOMAIN:?DOMAIN fehlt in der .env}`)"
+      - "traefik.http.routers.turokkrieger.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.turokkrieger.tls=true"
+      - "traefik.http.routers.turokkrieger.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.services.turokkrieger.loadbalancer.server.port=3000"
+
+  # Nur aktiv mit --profile caddy.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN fehlt in der .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+    networks: [turoknet]
+
+networks:
+  turoknet:
+    name: ${TRAEFIK_NETWORK:-turoknet}
+    # Gehört das Netz einem vorhandenen Traefik: TRAEFIK_NETWORK_EXTERNAL=true
+    external: ${TRAEFIK_NETWORK_EXTERNAL:-false}
+
+volumes:
+  caddy_data:
+  caddy_config:

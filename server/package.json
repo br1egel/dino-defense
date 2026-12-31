@@ -1,0 +1,10 @@
+{
+  "name": "turokkrieger-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Liefert das Spiel aus und verbindet Mitspieler in Räumen",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "ws": "^8.18.0" }
+}

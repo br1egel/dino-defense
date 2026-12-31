@@ -1,0 +1,37 @@
+<div class="screen hidden" id="mpScr">
+  <div class="card" style="max-width:560px">
+    <h1 style="font-size:32px">MEHRSPIELER</h1>
+    <div class="tag">Koop oder gegeneinander &bull; bis zu 4 Spieler</div>
+    <div class="hint" id="mpMsg" role="status"></div>
+    <input class="mpIn hidden" id="mpLinkOut" readonly aria-label="Einladungslink">
+    <div id="mpJoin">
+      <label class="mpLbl" for="mpName">Dein Name</label>
+      <input class="mpIn" id="mpName" maxlength="16" autocomplete="nickname" placeholder="Jäger">
+      <div class="mpNew"><button class="btn" id="mpCreate">Raum eröffnen</button></div>
+      <div class="mpCodeBox"><label class="mpLbl" for="mpCodeIn">Raumcode von Freunden</label>
+      <input class="mpIn mpCodeIn" id="mpCodeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+      <button class="btn cyan" id="mpEnter">Beitreten</button></div>
+      <div><button class="btn sec" id="mpBack">Zurück</button></div>
+    </div>
+    <div id="mpRoom" class="hidden">
+      <div class="mpLbl">Raumcode</div>
+      <div id="mpCode"></div>
+      <div><button class="btn cyan" id="mpCopy">Link teilen</button></div>
+      <div id="mpList"></div>
+      <div class="hint" id="mpModeTxt"></div>
+      <div class="hint" id="mpInfo"></div>
+      <div class="mpHost">
+        <label class="mpLbl" for="mpMode">Spielart</label>
+        <select class="mpIn" id="mpMode"><option value="koop">Koop</option><option value="vs">Gegeneinander</option></select>
+        <label class="mpLbl" for="mpMis">Mission und Schwierigkeit</label>
+        <select class="mpIn" id="mpMis"></select> <select class="mpIn" id="mpDiff" aria-label="Schwierigkeit"></select>
+      </div>
+      <div class="hint" id="mpWait"></div>
+      <div class="mpGo"><button class="btn mpHost" id="mpStart">Spiel starten</button> <button class="btn cyan hidden" id="mpReturn">Zurück ins Spiel</button> <button class="btn sec" id="mpLeave">Raum verlassen</button></div>
+    </div>
+  </div>
+</div>
+<div id="mpLive" role="status"></div>
+<div id="mpTags"></div>
+<div id="mpDown"><b id="mpDownHead">AM BODEN</b><div class="mpTrack"><div id="mpDownBar"></div></div><span id="mpDownTxt"></span></div>
+

@@ -1,0 +1,26 @@
+"""Stage 4: tangent-space normals for the GLB, and the asset file for the game. python export.py <work dir> <game assets dir> [game texture size]"""
+import sys, io, base64, numpy as np, bpy
+from PIL import Image
+W, OUT = sys.argv[1:3]; TS = int(sys.argv[3]) if len(sys.argv) > 3 else 2048; L = np.load(W+'/game.npz'); K = np.load(W+'/skin.npz'); V, T, uv = L['V'], L['tri'], L['uv']; I = {n: Image.open(f'{W}/{n}.png') for n in ('albedo', 'normal', 'rough')}
+# ---- tangent-space normal map with Blender's bake ----
+if '--game' not in sys.argv:
+    bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; me = bpy.data.meshes.new('r'); me.vertices.add(len(V)); me.vertices.foreach_set('co', np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).ravel().astype('f')); me.loops.add(T.size); me.loops.foreach_set('vertex_index', T.ravel().astype('i')); me.polygons.add(len(T)); me.polygons.foreach_set('loop_start', np.arange(len(T))*3); me.update(); me.uv_layers.new(name='u').uv.foreach_set('vector', uv.ravel().astype('f')); me.shade_smooth(); o = bpy.data.objects.new('r', me); S.collection.objects.link(o); o.select_set(True); bpy.context.view_layer.objects.active = o
+    m = bpy.data.materials.new('m'); m.use_nodes = True; nt = m.node_tree; me.materials.append(m); nd = nt.nodes.new; ln = nt.links.new; bs = nt.nodes['Principled BSDF']
+    im = nd('ShaderNodeTexImage'); im.image = bpy.data.images.load(W+'/normal.png'); im.image.colorspace_settings.name = 'Non-Color'; ma = nd('ShaderNodeVectorMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = (2,)*3; ma.inputs[2].default_value = (-1,)*3; sp = nd('ShaderNodeSeparateXYZ'); cb = nd('ShaderNodeCombineXYZ'); ng = nd('ShaderNodeMath'); ng.operation = 'MULTIPLY'; ng.inputs[1].default_value = -1
+    ln(im.outputs[0], ma.inputs[0]); ln(ma.outputs[0], sp.inputs[0]); ln(sp.outputs[0], cb.inputs[0]); ln(sp.outputs[2], ng.inputs[0]); ln(ng.outputs[0], cb.inputs[1]); ln(sp.outputs[1], cb.inputs[2]); ln(cb.outputs[0], bs.inputs['Normal'])
+    n = I['normal'].size[0]; t = nd('ShaderNodeTexImage'); t.image = bpy.data.images.new('t', n, n, is_data=True); nt.nodes.active = t; S.render.engine = 'CYCLES'; S.cycles.samples = 1; bpy.ops.object.bake(type='NORMAL', margin=6, normal_space='TANGENT'); a = np.empty(n*n*4, 'f'); t.image.pixels.foreach_get(a); Image.fromarray((np.clip(a.reshape(n, n, 4)[::-1, :, :3], 0, 1)*255+.5).astype(np.uint8)).save(W+'/tangent.jpg', quality=92, subsampling=0)
+    for k in ('albedo', 'rough'): I[k].save(f'{W}/{k}.jpg', quality=92, subsampling=0)
+# ---- game asset: indexed, quantised; aPart as the game's joints expect it ----
+ss = lambda a, b, x: (lambda q: q*q*(3-2*q))(np.clip((x-a)/(b-a), 0, 1)); names = [str(s) for s in K['names']]; WT = np.zeros((len(V), len(names))); np.put_along_axis(WT, K['idx'], K['w'], 1)
+sm = lambda f: WT[:, [i for i, q in enumerate(names) if f(q)]].sum(1); x, y, z = L['V0'].T
+legw = [sm(lambda q, s=s: q.endswith(s) and q[:4] in ('thig', 'shin', 'foot', 'toe2', 'toe3', 'toe4')) for s in ('.R', '.L')]; arm = sm(lambda q: q[:4] in ('uppe', 'fore', 'hand', 'fing')); tail = (z < -.45) & (y > .8) & (np.maximum(*legw) < .5); part = np.zeros(len(V))
+for q, w in ((2, legw[0]), (3, legw[1])): k = w*ss(1.08, .76, y); part = np.where(w > .03, q-(1-k)*.45, part)
+wn = ss(.62, .92, z+(y-1.15)*.5); part = np.where((z > .5) & (arm < .3) & (wn > 0), 1-(1-wn)*.45, part); part = np.where(tail, 4, part); part = np.where((y < .74) & (x < 0) & (z < .45), 2, np.where((y < .74) & (x > 0) & (z < .45), 3, part))
+nr = L['nrm']; C = np.concatenate([T.reshape(-1, 1), np.round(uv.reshape(-1, 2)*65535), np.round(nr.reshape(-1, 3)*100)], 1); _, fi, inv = np.unique(C[:, :3], axis=0, return_index=True, return_inverse=True); vi = T.ravel()[fi]
+b64 = lambda a: base64.b64encode(a.tobytes()).decode(); lo, hi = V.min(0), V.max(0)
+def jpg(im, q, s=TS): b = io.BytesIO(); im.resize((s, s), Image.LANCZOS).save(b, 'WEBP', quality=q, method=6); return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+import anim; clips = {}
+for k, (q, l) in anim.bake(names).items(): clips[k] = dict(n=len(q), q=b64(np.round(q*32767).astype('<i2')), l=np.round(l, 4).ravel().tolist())
+bi = K['idx'][vi].astype('u1'); bw = np.round(K['w'][vi]*255).astype(int); bw[:, 0] += 255-bw.sum(1)
+js = dict(par=K['parent'].tolist(), bones=names, piv=np.round(K['head'], 4).tolist(), clips=clips, cyc=round(anim.CYCLE, 4), bi=b64(bi), bw=b64(bw.astype('u1')), lo=lo.round(5).tolist(), hi=hi.round(5).tolist(), n=len(vi), p=b64(np.round((V[vi]-lo)/(hi-lo)*65535).astype('<u2')), u=b64(np.round(uv.reshape(-1, 2)[fi]*65535).clip(0, 65535).astype('<u2')), m=b64(np.round(nr.reshape(-1, 3)[fi]*127).astype('i1')), a=b64(np.round(part[vi]*50).astype('u1')), i=b64(inv.ravel().astype('<u2')), alb=jpg(I['albedo'], 88), nrm=jpg(I['normal'], 90), rgh=jpg(I['rough'], 75, TS//2))
+import json; f = OUT+'/raptor.js'; open(f, 'w').write('window.TK_RAPTOR='+json.dumps(js, separators=(',', ':'))+';\n'); print('verts', len(vi), 'tris', len(T), 'KB', len(open(f).read())//1024, {k: len(js[k])//1024 for k in ('p', 'i', 'alb', 'nrm', 'rgh')}, 'parts', {q: int((np.floor(part+.5) == q).sum()) for q in range(5)})
