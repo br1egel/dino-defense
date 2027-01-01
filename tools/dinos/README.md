@@ -43,3 +43,5 @@ T-Rex und Raptor tragen die Haut der Blätter D01 und D02 (Branch `artwork/blaet
 Punktpaare (Modell -> Bild) für Auge, Maul, Rücken, Knie und so weiter verbiegen sie passend, daraus kommen Farbe und feines Relief.
 Die Ausschnitte liegen in `blatt/`, die Punkte stehen in `rex.py` (`BODY`, `CRANIUM`, ...) und `tools/raptor/blatt.py`.
 Die Stacheln des Stalkers (D05) baut `stalkerSpines` in `index.html`.
+
+Die übrigen Tiere nutzen `blattkleid.py`: `python blattkleid.py <tier> W` passt den Umriss des Modells an die Seitenansicht des Blatts an (Punktpaare `SIDE` und `KLEID` in der Datei des Tiers), danach baut `build.py <tier> W sculpt,lowpoly,paint,rig,export` wie gewohnt. Alpha, Spucker und Compy teilen sich das Raptormodell und bekommen ihre Haut aus `../raptor/haut.py` nach `assets/haut.js`.

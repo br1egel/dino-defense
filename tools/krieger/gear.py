@@ -147,8 +147,40 @@ def rifle():
     m = schnitt.mask(PIC('armbrust')); m[:45, :110] = False; schnitt.cut(PIC('armbrust'), lambda px, row: (np.interp(px, A, B), b0-(row-y0)/k), round_(T, 15), step=19, m=m, mat=(.14, .46, 1.0)); schnitt.TAG[len(kit.W.parts)-1]['inv'] = lambda a, b: (np.interp(a, B, A), y0-(b-b0)*k)
 
 
-ALL = dict(rifle=rifle, launcher=launcher, cleaver=cleaver, shield=shield, banner=banner)
+def outline(path, L):
+    from PIL import ImageDraw
+    k = Image.new('L', Image.open(path).size); ImageDraw.Draw(k).polygon(L, fill=255); return np.array(k) > 0
+
+
+# these three sit on the body and are given in its own axes: x to its left, y up, z forward (sheets E02 and E03)
+def crest():
+    """feathers of the leader: a fan behind the skull, its tips bent back"""
+    schnitt.TAG.clear(); k = 900.; x0, y0 = 406, 200; A, B = 1.80, .085
+    m = schnitt.mask(PIC('federn')) & outline(PIC('federn'), [(180, 20), (630, 20), (640, 330), (510, 320), (470, 262), (340, 262), (300, 320), (170, 320)]); d_ = lambda px, row: np.hypot(px-x0, row-y0)/k
+    schnitt.cut(PIC('federn'), lambda px, row: (-(px-x0)/k, A-(row-y0)/k), round_(lambda px, row: .006+.014*np.clip(1-d_(px, row)/.12, 0, 1), 7), axis='z', bend=lambda px, row: B-1.5*d_(px, row)**2-.10*d_(px, row), step=18, m=m, mat=(0, .74, .8)); lin(x0, 0, -k, y0, A, k)
+
+
+def cape():
+    """the fur and feather cape over back and shoulders"""
+    schnitt.TAG.clear(); k = 920.; x0, y0 = 408, 320; Y = 1.545
+    m = schnitt.mask(PIC('federn')) & outline(PIC('federn'), [(232, 335), (350, 300), (372, 292), (446, 292), (470, 305), (582, 340), (672, 470), (660, 530), (612, 560), (632, 720), (590, 780), (540, 735), (465, 640), (350, 660), (322, 890), (270, 820), (175, 745), (200, 600), (150, 530), (110, 535), (150, 460)])
+    def back(px, row):
+        x, y = np.abs(px-x0)/k, Y-(row-y0)/k; z = np.interp(y, [.90, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.56], [-.30, -.27, -.215, -.175, -.150, -.140, -.110, -.085]); return z+1.15*np.clip(x-.10, 0, None)**2*np.interp(y, [1.0, 1.35], [.6, 2.2])
+    schnitt.cut(PIC('federn'), lambda px, row: (-(px-x0)/k*1.10, Y-(row-y0)/k), round_(lambda px, row: .010+0*px, 12), axis='z', bend=back, step=22, m=m, mat=(0, .80, 1.0)); lin(x0, 0, -k/1.10, y0, Y, k)
+
+
+def pauldron(s):
+    """bone plate on the shoulder, strapped on with leather"""
+    schnitt.TAG.clear(); k = 1950.; x0, y0 = 385, 262; Y, X = 1.480, .318; L = [(100, 262), (98, 215), (150, 130), (225, 60), (310, 30), (395, 32), (462, 78), (400, 82), (398, 120), (470, 165), (600, 195), (660, 292), (600, 262), (560, 262), (600, 340), (622, 430), (622, 532), (575, 500), (545, 490), (450, 455), (310, 492), (262, 470), (250, 415), (222, 415), (100, 340), (82, 325), (110, 272)]
+    m = outline(PIC('schulter'), L); z_ = lambda px: .060-(px-x0)/k
+    def out(px, row): u, v = (px-x0)/260, (row-y0)/230; return s*(X+.060*(1-.75*np.clip(u, -1.3, 1.3)**2)-.055*np.clip(-v, 0, 1.2)**1.6+.018*np.clip(v, 0, 1.2))
+    schnitt.cut(PIC('schulter'), lambda px, row: (z_(px), Y-(row-y0)/k), round_(lambda px, row: .010+0*px, 16), axis='x', bend=out, step=24, m=m, mat=(0, .56, 1.1)); lin(x0, .060, -k, y0, Y, k)
+
+
+pauldL = lambda: pauldron(1); pauldR = lambda: pauldron(-1)
+ALL = dict(crest=crest, cape=cape, pauldL=pauldL, pauldR=pauldR, rifle=rifle, launcher=launcher, cleaver=cleaver, shield=shield, banner=banner)
 if __name__ == '__main__':
     out = sys.argv[1]; pick = sys.argv[2].split(',') if len(sys.argv) > 2 else list(ALL); D = {}; t = time.time()
-    for n in pick: reset(); ALL[n](); D[n] = export(n, int(os.environ.get('TEX', 1024 if n != 'launcher' else 512)), int(os.environ.get('SMP', 8)), paint=None if n == 'launcher' else schnitt.paint); print(round(time.time()-t, 1), flush=True)
+    for n in pick: reset(); ALL[n](); D[n] = export(n, int(os.environ.get('TEX', 1024 if n not in ('launcher', 'crest', 'pauldL', 'pauldR') else 512)), int(os.environ.get('SMP', 8)), paint=None if n == 'launcher' else schnitt.paint); print(round(time.time()-t, 1), flush=True)
+    if len(sys.argv) > 2 and os.path.exists(out): t = open(out).read(); D = {**json.loads(t[t.index('{'):].rstrip().rstrip(';')), **D}      # the other pieces stay
     open(out, 'w').write('window.TK_KWAFFEN='+json.dumps(D, separators=(',', ':'))+';\n')

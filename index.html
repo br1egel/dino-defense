@@ -8728,10 +8728,10 @@ const WAR_FD = [0.10193, -0.71354, 0.69316], WAR_FG = [0, 0.69679, 0.71728], WAR
 const warRest = (() => {
   const mir = v => [-v[0], v[1], v[2]], col = (X, Y, Z, o) => new Float32Array([...X, 0, ...Y, 0, ...Z, 0, ...o, 1]), cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
   const D = mir(WAR_FD), U = mir(WAR_FG), g = mir(WAR_GC), hold = t => { const Y = U.map((v, k) => (v - t * D[k]) / Math.hypot(1, t)), Z = D.map((v, k) => -(v + t * U[k]) / Math.hypot(1, t)); return col(cr(Y, Z), Y, Z, [0,1,2].map(k => g[k] + Y[k] * 0.078 - Z[k] * 0.095)); }, gun = hold(0.25);   // a pistol grip leans back against the barrel, a haft does not
-  const sh = col(WAR_FD, WAR_FG, WAR_FX.map(v => -v), [0,1,2].map(k => WAR_GC[k] + WAR_FX[k] * 0.09 - WAR_FD[k] * 0.05));
-  return { rifle: ["hand.R", gun], launcher: ["hand.R", gun], cleaver: ["hand.R", hold(0)], shield: ["hand.L", sh], banner: ["chest", col([-1,0,0], [0,1,0], [0,0,-1], [0,0,0])] };
+  const own = col([1,0,0], [0,1,0], [0,0,1], [0,0,0]), sh = col(WAR_FD, WAR_FG, WAR_FX.map(v => -v), [0,1,2].map(k => WAR_GC[k] + WAR_FX[k] * 0.09 - WAR_FD[k] * 0.05));
+  return { rifle: ["hand.R", gun], launcher: ["hand.R", gun], cleaver: ["hand.R", hold(0)], shield: ["hand.L", sh], banner: ["chest", col([-1,0,0], [0,1,0], [0,0,-1], [0,0,0])], crest: ["head", own], cape: ["chest", own], pauldL: ["clav.L", own], pauldR: ["clav.R", own] };
 })();
-const WAR_GEAR = { 14: ["rifle"], 15: ["cleaver", "shield"], 16: ["launcher", "banner"] }, _wm = M4.create(), _wb = M4.create();
+const WAR_GEAR = { 14: ["rifle"], 15: ["cleaver", "shield", "pauldL", "pauldR"], 16: ["launcher", "banner", "crest", "cape"] }, _wm = M4.create(), _wb = M4.create();
 function warMount(d, name, out) {
   const K = getDinoMeshAndProps(d).mesh.skin; if (!K) return null; const [bone, R] = warRest[name], i = K.bones.indexOf(bone) * 12, m = skinOf(d).M;
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) _wb[c*4+r] = m[i + r*4 + c]; _wb[3] = _wb[7] = _wb[11] = 0; _wb[15] = 1;

@@ -1,6 +1,8 @@
-# Texturen und Bilder
+# Bilder und Texturen
 
-Böden, Fels, Rinde, Mauern, Laub, Tierhäute, Menübilder und Symbole stammen aus eigenen Artworks, die mit ChatGPT erzeugt wurden. Gebaut mit den Skripten in `tools/texturen`, `tools/dinos` und `tools/raptor`. Die `-klein`-Dateien enthalten dieselben Bilder kleiner für Handys.
+Böden, Fels, Rinde, Mauerwerk und gebaute Teile (`textures*.js`, `boden-*.js`, `stoffe.js`), Laub (`laub*.js`), die Haut der Tiere und Krieger, Bogen, Axt und Ausrüstung der Krieger sowie die Bilder der Menüs (`bild-*.webp`, `bilder.js`) sind aus gezeichneten Blättern geschnitten, die mit ChatGPT für dieses Projekt erzeugt wurden.
+
+Die `-klein`-Dateien enthalten dieselben Bilder kleiner für Handys.
 
 # Spielerfiguren
 

@@ -296,7 +296,7 @@ Der Mehrspieler braucht den kleinen Spielserver aus `server/` (Docker, siehe [DE
 
 ## Neu in 6.0 (Grafik)
 
-- **Fotomaterialien** (Poly Haven, CC0) für Gras, Laub, Ufer, Fels, Rinde und Mauerwerk; vier Bodenschichten, über Höhenkarten verzahnt, in zwei Maßstäben gemischt gegen Kachelmuster
+- **Gemalte Oberflächen** aus den Artwork-Blättern für Gras, Laub, Ufer, Fels, Rinde und Mauerwerk; vier Bodenschichten, über Höhenkarten verzahnt, in zwei Maßstäben gemischt gegen Kachelmuster
 - **Pflanzen** aus Blattkarten mit Alpha-Test: gefiederte Palmwedel, Laubkronen, Farne, Unterholz; Schatten mit Blattumriss
 - **Gras:** 11 dünne Halme je Büschel, dichte 60-m-Kachel wandert mit dem Spieler
 - **Dinos:** pro Art ein durchgehender Körper aus einem Distanzfeld (Surface Nets), weiche Gelenke, Knie-Animation, Voronoi-Schuppen ohne UV-Nähte
@@ -417,7 +417,6 @@ Neu gesculptet: horizontale Theropoden-Wirbelsäule mit Gegengewichts-Schwanz, S
 |---|---|---|
 | Spiel (Grundlage) | TUROKRIEGER 5.1 von [Mitchel85](https://github.com/Mitchel85) | MIT |
 | Texturen, Laub und Menübilder | eigene, mit KI erzeugte Artworks, siehe [assets/CREDITS.md](assets/CREDITS.md) | nur als Teil dieses Spiels |
-| Spielerfiguren | Grunddaten von MakeHuman, siehe [assets/CREDITS.md](assets/CREDITS.md) | CC0 |
 | Körper, Kleidung und Haut der Spielerfigur | [MakeHuman](https://static.makehumancommunity.org) (Data Collection AB, Joel Palmius, Jonas Hauquier), Liste in [assets/CREDITS.md](assets/CREDITS.md) | CC0 |
 | Aufgenommene Klänge | Free Firearm Sound Library, Kenney, OpenGameArt, Freesound, Liste in [assets/SOUNDS.md](assets/SOUNDS.md) | CC0 |
 | Erzeugte Klänge | [ElevenLabs](https://elevenlabs.io) (Text to Sound Effects) | nur als Teil dieses Spiels, nicht einzeln weitergeben |

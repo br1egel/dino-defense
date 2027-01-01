@@ -15,3 +15,10 @@ Bewegliche Gruppen: `mag`, `load`, `barrels`, `pump`, `bolt`, `drum`, `rotor`; g
 Fehlt `assets/weapons.js` oder läuft das Spiel mit WebGL1, bleiben die berechneten Waffen aktiv. `?waffen=alt` zeigt sie zum Vergleich.
 
 `neu.py` baut Kriegsaxt, Nadelgewehr, Bohrwerfer und ihre Geschosse nach `assets/waffen-neu.js`: `python neu.py ../../assets/waffen-neu.js` (Zwischenspeicher `/tmp/weapons-neu`). Der Bohrwerfer hat drei Ladegruppen: `load`, `load2`, `load3`. Eingebaut werden sie mit `tools/neuwaffen/apply.js`.
+# Waffen
+
+- `build.py` baut `assets/weapons.js`, `neu.py` baut `assets/waffen-neu.js` (Axt, Bogen, Nadelgewehr, Bohrwerfer). Werden nur einzelne Teile neu gebaut, müssen die anderen noch in `/tmp/weapons-neu` liegen.
+- `schnitt.py` schneidet ein Teil aus einer Zeichnung: Umriss, gewölbte Dicke und Farbe kommen vom Blatt. Genutzt von `bogen.py` und `../krieger/gear.py`.
+- `python ../krieger/gear.py ../../assets/krieger-waffen.js [Teil,...]` baut Waffen und Rüstung der Echsenkrieger.
+
+Die Bilder der Menüs baut `../bilder/build.py <Blätter> ../../assets`, Feuer und Rauch `../bilder/fx.py`.
