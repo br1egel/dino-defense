@@ -5,7 +5,7 @@ const figures = process.argv[3] ? process.argv[3].split(',') : ['mensch','frau']
 // Read at the start, or by a loader that knows TK_INLINE
 const now = ['textures', 'sounds-tiere', 'sounds-axt', 'sounds', 'raptor', 'haut', 'stalker', 'trike', 'brachio', 'para', 'stego', 'croc', 'plesio', 'rex', 'anky', 'weapons','umbau','waffen-neu','krieger','krieger-waffen','flugsaurier','sattel','bilder',...figures];
 // Fetched later by a script element: kept as text, and handed over when the game asks for the file (the phone version falls back to the full one)
-const later = ['laub', 'stoffe', ...fs.readdirSync(R + 'assets').filter(n => /^boden-[a-z]+\.js$/.test(n)).map(n => n.slice(0, -3))];
+const later = ['laub', 'stoffe', 'natur', 'geraete', ...fs.readdirSync(R + 'assets').filter(n => /^boden-[a-z]+\.js$/.test(n)).map(n => n.slice(0, -3))];
 const shim = `<script>{ const add = document.head.appendChild; document.head.appendChild = function (el) {
   const m = el.tagName === 'SCRIPT' && /^assets\\/(.+?)(-klein)?\\.js$/.exec(el.getAttribute('src') || ''), t = m && document.getElementById('datei-' + m[1]);
   if (!t) return add.call(this, el);

@@ -11,7 +11,7 @@ Entstanden aus TUROKRIEGER 5.1 von [Mitchel85](https://github.com/Mitchel85) (MI
 | Ordner | Inhalt |
 |---|---|
 | `index.html` | das ganze Spiel |
-| `assets/` | Modelle, Texturen, Bilder und Klänge (~116 MB), nur Benötigtes wird geladen |
+| `assets/` | Modelle, Texturen, Bilder und Klänge (~121 MB), nur Benötigtes wird geladen |
 | `server/`, `multiplayer/` | Spielserver und Netzcode für den Mehrspieler |
 | `Dockerfile`, `docker-compose.yml`, `scripts/` | Betrieb auf dem eigenen Server, siehe [DEPLOY.md](DEPLOY.md) |
 | `tools/` | Quelltext und Blender-Skripte für Modelle und Umbauten |

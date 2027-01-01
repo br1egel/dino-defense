@@ -1,6 +1,6 @@
 # Bilder und Texturen
 
-Böden, Fels, Rinde, Mauerwerk und gebaute Teile (`textures*.js`, `boden-*.js`, `stoffe.js`), Laub (`laub*.js`), die Haut der Tiere und Krieger, Bogen, Axt und Ausrüstung der Krieger sowie die Bilder der Menüs (`bild-*.webp`, `bilder.js`) sind aus gezeichneten Blättern geschnitten, die mit ChatGPT für dieses Projekt erzeugt wurden.
+Böden, Fels, Rinde, Mauerwerk und gebaute Teile (`textures*.js`, `boden-*.js`, `stoffe.js`), Laub (`laub*.js`), die Haut der Tiere und Krieger, Bogen, Axt und Ausrüstung der Krieger sowie die Bilder der Menüs (`bild-*.webp`, `bilder.js`), Himmel, Feuer und Spuren (`bilder.js`), Pflanzen, Kleintiere und Fundstücke (`natur*.js`), Bergungsraupe, Funkmast, Drohne und Brutnest (`geraete*.js`) sind aus gezeichneten Blättern geschnitten, die mit ChatGPT für dieses Projekt erzeugt wurden.
 
 Die `-klein`-Dateien enthalten dieselben Bilder kleiner für Handys.
 
