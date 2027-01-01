@@ -152,7 +152,7 @@ Zwei Reihen mit je drei unabhängigen Kritikern in fünf Runden, bewertet wie be
 
 **Behoben, mittel:** Haltungen sprangen, wenn ein Treffer in Biss oder Gebrüll fiel, und Krieger ruckten beim Tod. Beim Waffenwechsel war das Bild kurz leer. Leere Werfer entluden ein Geschoss, das nicht da war. Ein Wisch auf dem Touchpad schaltete zwölf Waffen weiter. Die Zielhilfe am Controller zielte fast allein, sie hat jetzt drei Stufen. Nach einer Niederlage auf dem Eisgipfel stand man wieder am Start statt am letzten Feuer. Tannen trugen Laub.
 
-**Bleibt so:** Füße rutschen beim Rex im vollen Lauf um etwa ein Fünftel des Tempos und beim Wenden. Laubkronen wirken aus der Nähe wie Karten. Tasten sind nicht frei belegbar. In Mission 13 kann das Triceratops bei Meter 1093 zwischen zwei Felsen hängen bleiben, zur Seite kommt es frei. `tools/pfad/probe.js ride` fällt deshalb gelegentlich durch.
+**Bleibt so:** Füße rutschen beim Rex im vollen Lauf um etwa ein Fünftel des Tempos und beim Wenden. Laubkronen wirken aus der Nähe wie Karten. Tasten sind nicht frei belegbar. Die Felslücke in Mission 13, in der das Triceratops hängen blieb, ist inzwischen beseitigt.
 
 **Nicht geprüft:** echte Grafikkarte, also auch die Bildrate, echtes Steam Deck, Handy und Controller. Den Klang hat niemand gehört. Schwierigkeit und Dauer stammen aus Läufen mit einem künstlichen Spieler.
 
@@ -277,3 +277,35 @@ Drei unabhängige Prüfer (Bild, Spielgefühl, Technik) in vier Runden. Noten: 6
 **Nicht geprüft:** echte Grafikkarte, echtes Handy, Safari und Firefox, Qualität HOCH, ein ganzes Duell mit den neuen Kleidungen, Reiten in einer echten Mehrspielerrunde. Reiten und Fliegen nur auf Standbildern.
 
 **Merken:** In einer Kette aus `&&` ist der letzte Wert das Ergebnis, ein Vergleich am Ende liefert `true` statt des Objekts. Nachladen immer mit künstlich langsamer Datei prüfen. Stoffgewichte über den Ort glätten, Metall bekommt für alle Punkte dieselben. Auch nach der letzten Korrektur noch einmal prüfen lassen.
+
+## Stoff bewegt sich
+
+Drei unabhängige Prüfer (Bild, Spielgefühl, Technik) in vier Runden. Noten: 6,5, 7 und 8, dann 7,5, 8,5 und 9, dann 8, 8,5 und 9, zuletzt 8,5, 9 und 9 ohne Pflichtfund. Danach kamen nur noch stärkeres Flattern im Sturm und etwas weniger Wind auf dem Triceratops dazu, das hat niemand mehr benotet.
+
+**Behoben, schwer:** Der Umhang stand im Lauf wie ein Brett am Anschlag. Gehobene Schenkel steckten in Rock und Mantel. Eine Gürteltasche stach durch den Umhang.
+
+**Behoben, mittel:** Beim schnellen Umdrehen sprang der Stoff in einem Bild. Beim Seitwechsel blähte sich der Umhang zum Sack. Der Schuppenrock klappte waagerecht auf. Dünner Stoff warf gezackte Schatten auf sich selbst. Auf dem Triceratops steckte der Umhang im Sattelbügel. Ein ungültiger Wert hätte den Stoff dauerhaft zerstört.
+
+**Sicherheit:** Der Stoff wird auf jedem Gerät selbst gerechnet, über das Netz kommt nichts Neues. Kein `innerHTML`, kein `eval`.
+
+**Bleibt so:** Der Stoff kennt Körper und Schenkel, aber nicht Waffe, Sattel und Wände. Bei 20 Bildern je Sekunde weicht er im Sprint bis 10 cm von 60 Bildern ab. Der Stoff zählt im Duell nicht als Treffer.
+
+**Nicht geprüft:** echte Grafikkarte, echtes Handy, Safari und Firefox, Qualität HOCH, Stegosaurus, ein ganzes Duell. Bewegung nur als Bildfolge und in Zahlen, nicht als flüssiger Film.
+
+**Merken:** Wind auf Stoff wirkt nur quer zur Fläche, sonst klebt alles am Anschlag. Grenzen als Feder bauen, nicht als Kante. Vor dem Körper in zwei Richtungen sperren (nach vorn und zur Seite), eine Ebene reicht nicht.
+
+## Schlussprüfung der Browser-Version
+
+Alle 14 Missionen wurden von einem automatischen Spieler ganz durchgespielt, vom Start bis zum Ergebnis: die Kampagne am Stück auf Leicht, Normal und Schwer, dazu alle Missionen zu zweit über den echten Spielserver.
+
+**Behoben, schwer:** Auf Geräten ohne WebGL2 startete das Spiel seit den neuen Stoffmustern nicht mehr (Shaderfehler bei `sampler2DArray`). Dort gelten jetzt wieder die gerechneten Stoffe. Der Fehler fiel nur auf, weil der Start mit abgeschaltetem WebGL2 eigens geprüft wurde.
+
+**Behoben, mittel:** In den langen Wegen standen Felsen so eng, dass das Triceratops dazwischen hängen blieb. Von zwei Felsen mit weniger als 3,2 m Lücke bleibt dort jetzt nur einer. Der Reittest besteht 9 von 9 Läufen, vorher fiel er in bis zu 3 von 8 durch.
+
+**Behoben, gering:** Fiel der Generator, stand auf dem Endbild „Gestorben an der Umgebung“. Jetzt steht dort, was verloren ging und was hilft, auch für Bergungsraupe und Höhle. In schmalen Fenstern lag die Leiste in der Mitte unter dem linken Feld.
+
+**Gemessen:** Gegenüber dem Stand vor den neuen Modellen (`b218b72`) am Telefonprofil gleich viele Dreiecke, 187 statt 161 MB Texturen, 58 statt 50 MB Daten bis zur ersten Mission. Auf Mittel am Rechner 335 statt 246 Zeichenaufrufe und 403 statt 275 MB Texturen. Über alle 14 Missionen hintereinander wächst der Speicher nicht weiter.
+
+**Bleibt so:** Der automatische Spieler zielt besser als ein Mensch und kennt den Weg. Er zeigt, dass jede Mission zu schaffen ist, nicht wie schwer sie sich anfühlt.
+
+**Nicht geprüft:** Bildrate auf echten Geräten, echtes Handy, Steam Deck und Controller, Safari und Firefox, Klang mit Ohren.

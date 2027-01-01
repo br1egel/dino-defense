@@ -1,6 +1,6 @@
 """python mensch_bau.py <work dir> <stage,...>: dress paint rig. Builds the hunter from the MakeHuman base (CC0) and hands the usual files to build.py (rig comes from here)."""
 import sys, os, time, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scipy.spatial import cKDTree; from common import *; from mhdata import *; from gestalt import clip; from tracht import Fit; import mensch as SP
+from scipy.spatial import cKDTree; from common import *; from mhdata import *; from gestalt import clip; from tracht import Fit; from schwung import sway; import mensch as SP
 W = sys.argv[1]; ST = sys.argv[2].split(','); TS = int(os.environ.get('TS', 2048)); t0 = time.time(); log = lambda *a: print(*a, round(time.time()-t0, 1), flush=True); os.makedirs(W, exist_ok=True)
 nrm = lambda v: v/np.maximum(np.linalg.norm(v, axis=-1), 1e-9)[..., None]
 def base():
@@ -82,7 +82,7 @@ def stage_dress():
         elif isinstance(b, str): w = np.zeros((len(V), len(names))); w[:, ix[b]] = 1
         else: w = np.repeat(near_w(np.array([b], float)), len(V), 0)
         S.append((nm, V, T, np.zeros((len(T), 3, 2)) if not fit_ or fit_.U is None else fit_.U, w, kind, fit_.N if fit_ else None))
-    import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; G = dict(V=[], T=[], U=[], W=[], K=[], N=[], O=[]); n = 0
+    import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; G = dict(V=[], T=[], U=[], W=[], K=[], N=[], O=[], G=[]); n = 0
     if SP.WEAR in (5, 6):                                    # what lies well below the cape is cut away, so nothing can push through
         cv = Cast(*[(s[1], s[2]) for s in S if s[0] in ('cape', 'capeb')]).t
         for i, s in enumerate(S):
@@ -101,7 +101,7 @@ def stage_dress():
             me = bpy.data.meshes.new(nm); me.from_pydata(V.tolist(), [], T.tolist()); me.uv_layers.new(name='u').uv.foreach_set('vector', U.reshape(-1).astype('f')); o = bpy.data.objects.new(nm, me); sc.collection.objects.link(o); vg = o.vertex_groups.new(name='d'); im = SP.imp(V)
             for v in np.unique(im): vg.add(np.where(im == v)[0].tolist(), float(v), 'REPLACE')
             md = o.modifiers.new('d', 'DECIMATE'); md.ratio = SP.LESS[nm]; md.vertex_group = 'd'; md.vertex_group_factor = 1.; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); me = o.data; me.calc_loop_triangles(); V2 = np.array([v.co[:] for v in me.vertices]); T2 = np.array([t.vertices[:] for t in me.loop_triangles]); L2 = np.array([t.loops[:] for t in me.loop_triangles]); uu = np.empty(len(me.loops)*2, 'f'); me.uv_layers[0].uv.foreach_get('vector', uu); U = uu.reshape(-1, 2)[L2]; d, i = cKDTree(V).query(V2); w, N, V, T = w[i], N[i], V2, T2; bpy.data.objects.remove(o)
-        log(nm, len(T)); G['V'].append(V); G['T'].append(T+n); G['U'].append(U); G['W'].append(w); G['K'] += [kind]*len(T); G['N'].append(N); n += len(V)
+        log(nm, len(T)); G['V'].append(V); G['T'].append(T+n); G['U'].append(U); G['W'].append(w); G['K'] += [kind]*len(T); G['G'] += [nm]*len(V); G['N'].append(N); n += len(V)
     V, T, U, w, N = (np.concatenate(G[q]) for q in 'VTUWN'); VM = V; V = SP.BEND.to_own(VM); N = np.concatenate([normals(V[a:b], t-a) if o_ is None else o_ for o_, a, b, t in zip(G['O'], np.cumsum([0]+[len(x) for x in G['V']])[:-1], np.cumsum([len(x) for x in G['V']]), G['T'])]); K = np.array(G['K']); o = [SP.K['skin']] ; log('all', len(V), len(T))
     # one new atlas for everything
     me = bpy.data.meshes.new('low'); me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist()); me.shade_smooth(); low = bpy.data.objects.new('low', me); sc.collection.objects.link(low); bpy.context.view_layer.objects.active = low; low.select_set(True); assert len(me.polygons) == len(T); me.uv_layers.new(name='a')
@@ -115,7 +115,7 @@ def stage_dress():
     for q_ in SP.SHARE: g = K == q_; uv[g] = U[g]*np.median((s*bo)[isl[g]])+[-9.-3*q_, -9.] if g.any() else 0
     me.uv_layers['a'].uv.foreach_set('vector', uv.reshape(-1).astype('f')); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, rotate_method='ANY', scale=True, margin_method='FRACTION', margin=.0014, merge_overlap=bool(sh.any()), shape_method='CONCAVE' if os.environ.get('FINE') else 'AABB'); bpy.ops.object.mode_set(mode='OBJECT'); uv = np.empty(len(T)*6, 'f'); me.uv_layers['a'].uv.foreach_get('vector', uv); uv = uv.reshape(-1, 3, 2); log('islands', nc, 'used', round(float(np.abs((uv[:, 1, 0]-uv[:, 0, 0])*(uv[:, 2, 1]-uv[:, 0, 1])-(uv[:, 1, 1]-uv[:, 0, 1])*(uv[:, 2, 0]-uv[:, 0, 0])).sum()/2), 2))
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.world = bpy.data.worlds.new('w'); sc.world.light_settings.distance = .35; mat = bpy.data.materials.new('b'); mat.use_nodes = True; me.materials.append(mat); tn = mat.node_tree.nodes.new('ShaderNodeTexImage'); mat.node_tree.nodes.active = tn; im = bpy.data.images.new('ao', TS//2, TS//2, float_buffer=True, is_data=True); tn.image = im; bpy.ops.object.bake(type='AO', margin=0); a = np.empty((TS//2)**2*4, 'f'); im.pixels.foreach_get(a); log('ao')
-    np.savez(W+'/raw.npz', VM=VM, V=V, T=T, U=U, K=K, N=N, uv=uv, ao=a.reshape(TS//2, TS//2, 4)[..., 0], W=w.astype('f'))
+    np.savez(W+'/raw.npz', VM=VM, V=V, T=T, U=U, K=K, N=N, uv=uv, ao=a.reshape(TS//2, TS//2, 4)[..., 0], W=w.astype('f'), G=np.array(G['G']))
 def stage_paint():
     from PIL import Image; from scipy.ndimage import distance_transform_edt, zoom, map_coordinates; D = np.load(W+'/raw.npz'); V, T, U, K, N, uv = (D[q] for q in ('V', 'T', 'U', 'K', 'N', 'uv')); n = TS; tid = np.full((n, n), -1, 'i4'); B = np.zeros((n, n, 3), 'f'); q = uv.astype(float)*n-.5
     for i in range(len(T)):
@@ -142,8 +142,8 @@ def stage_paint():
     def save(v, name): a = np.zeros((n, n)+v.shape[1:], 'f'); a[M] = v; a = a[idx[0], idx[1]][::-1]; Image.fromarray((np.clip(a, 0, 1)*255+.5).astype(np.uint8)).save(f'{W}/{name}.png')
     s = np.clip(col, 0, 1); save(np.where(s < .0031308, s*12.92, 1.055*s**(1/2.4)-.055), 'albedo'); save(nn*.5+.5, 'normal'); save(np.clip(ro, .05, 1), 'rough'); log('painted')
 def stage_rig():
-    D = np.load(W+'/raw.npz'); B = SP.bones(); names = list(B); ix = {n: i for i, n in enumerate(names)}; w = D['W'].astype(float); V, T = D['V'], D['T']; w = SP.soften(w, V, names); o4 = np.argsort(-w, 1)[:, :4]; w4 = np.take_along_axis(w, o4, 1); w4 /= w4.sum(1)[:, None]
+    D = np.load(W+'/raw.npz'); B = SP.bones(); names = list(B); ix = {n: i for i, n in enumerate(names)}; w = D['W'].astype(float); V, T = D['V'], D['T']; w = SP.soften(w, V, names); w, sw = sway(w, V, D['VM'], D['G'], names, SP.WEAR, SP.BRAID, SP.WOMAN and SP.WEAR == 3); [B.__setitem__(names[s['b']], ('hips', s['piv'], None, 0)) for s in sw]; json.dump([{k: v for k, v in s.items() if k != 'piv'} for s in sw], open(W+'/sway.json', 'w')); o4 = np.argsort(-w, 1)[:, :4]; w4 = np.take_along_axis(w, o4, 1); w4 /= w4.sum(1)[:, None]
     np.savez(W+'/skin.npz', idx=o4, w=w4, names=names, parent=[ix.get(B[n][0], -1) for n in names], head=[B[n][1] for n in names]); team = np.zeros(len(V)); team[T[D['K'] == 0]] = 240; team[T[np.isin(D['K'], [SP.K['hair'], SP.K['scalp']])]] = 230; team[T[np.isin(D['K'], SP.TEAM)]] = 250; team[T[np.isin(D['K'], [SP.K[q] for q in ('fur', 'furb', 'tooth', 'gold', 'lens', 'feather', 'metal')])]] = 235; np.save(W+'/team.npy', team)
-    np.savez(W+'/low.npz', V=V, tri=T, uv=D['uv'], nrm=D['N'][T], kind=D['K'], nskin=len(V)); log('bones', len(names)); assert len(names) <= 41
+    np.savez(W+'/low.npz', V=V, tri=T, uv=D['uv'], nrm=D['N'][T], kind=D['K'], nskin=len(V)); log('bones', len(names)); assert len(names) <= 45
 if __name__ == '__main__':
     for s in ST: globals()['stage_'+s]()

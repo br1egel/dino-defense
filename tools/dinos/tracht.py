@@ -160,7 +160,7 @@ def armour(M, Cast, wrap, A, share, skirt, sp, k):
     for i, a in enumerate((.70, .82, 1.2, 5.1, 5.46, 5.58)): d = np.array([sin(a), 0, cos(a)]); q = ray(trunk, (0, .925, .012), d, .24); rad = np.hypot(q[0], q[2]-.012)+.05; F.append(at(shift(scale(.017, .23+.05*(i % 3), 2.4, 3, 7, .2, .03), i), np.array([0, .845, .012])+d*rad, d, (0, 1, 0)))
     share('feather', spread(F), 'feather', legs(.97, .80))
     col = k['worn']; n, m = 9, 26                            # apron in front: leather with a woven strip
-    for hw, y1, dz, kind, nm in ((.066, .545, .034, 'pad', 'apron'), (.047, .580, .040, 'band', 'apronb')):
+    for hw, y1, dz, kind, nm in ((.086, .545, .034, 'pad', 'apron'), (.060, .580, .040, 'band', 'apronb')):
         P = [];
         for j in range(m):
             t = j/(m-1); y = 1.005-(1.005-y1)*t; z = ray(trunk, (0, max(y, .90), .01), (0, 0, 1.), .24)[2]+dz-.02*ss(.3, 1, t)

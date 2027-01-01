@@ -3,10 +3,10 @@
 #   bash tools/steamdeck/packen.sh <spiel.html> <Zielordner>
 set -euo pipefail
 HTML="$(realpath "$1")"; ZIEL="$(realpath "$2")"; HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GRENZE=$((12 * 1000 * 1000)); N="turokkrieger-steamdeck"; D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
+GRENZE=$((195 * 100 * 1000)); N="turokkrieger-steamdeck"; D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
 mkdir -p "$D/ganz/$N"; cp "$HTML" "$D/ganz/$N/turokkrieger.html"; cp "$HIER/einrichten.sh" "$D/ganz/$N/"
 (cd "$D/ganz" && zip -qr "$D/$N.zip" "$N")
-for ANZAHL in 4 5 6 7 8; do
+for ANZAHL in 2 3 4 5 6 7 8 9; do
   rm -rf "$D/t" "$D"/$N-teil*.zip; mkdir -p "$D/t/$N"
   split -n "$ANZAHL" --numeric-suffixes=1 -a 1 "$HTML" "$D/t/$N/turokkrieger.teil"
   (cd "$D/t/$N" && sha256sum turokkrieger.teil* | sed 's/  / /' > teile.txt; echo "$(sha256sum < "$HTML" | cut -d' ' -f1) turokkrieger.html" >> teile.txt)

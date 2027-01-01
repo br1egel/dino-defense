@@ -369,6 +369,7 @@ body.touch-mode.bar-on #fpsWarn{display:none!important}
 body.touch-mode #genWrap,body.touch-mode #lvWrap{top:calc(max(6px,env(safe-area-inset-top)) + 72px);width:min(240px,36vw);padding:5px 8px}
 body.touch-mode #buildHint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 116px);font-size:10.5px;padding:4px 10px}
 
+@media(max-width:960px){body:not(.touch-mode) :is(#genWrap,#lvWrap){left:calc(50% + 52px);width:calc(100vw - 490px);min-width:150px;box-sizing:border-box}}
 @media(max-width:1180px){.ws{min-width:34px;padding:3px}.ws .n{display:none}}
 body:not(.touch-mode) #waveBanner{max-width:max(300px,calc(100vw - 660px))}body:not(.touch-mode) #msg{max-width:max(300px,calc(100vw - 640px))}#bossWrap{width:min(510px,max(230px,calc(100vw - 660px)))}#bossHeader{flex-wrap:wrap}
 #wepBar .ws.lock{display:none!important}
@@ -2014,6 +2015,7 @@ function toGLSL1(src, isFrag) {
     s = s.replace(/^\s*out\s+vec4\s+fragColor\s*;/gm, "");
     s = s.replace(/\bfragColor\b/g, "gl_FragColor");
     s = s.replace(/^(\s*)in\s+/gm, "$1varying ");
+    if (/sampler2DArray/.test(s)) s = s.replace(/^uniform mediump sampler2DArray uStoff;$/m, "").replace(/^const vec3 STOFF\[12\].*$/m, "").replace(/\bSTOFF\[[^\]]*\]/g, "vec3(0.2)").replace(/^vec4 stoff\([\s\S]*?^\}/m, "vec4 stoff(float L, vec3 q, vec3 n, float sc) { return vec4(1.0); }");   // no texture arrays here: uStoffOn stays 0, the computed materials show
     s = s.replace(/\btexture\s*\(/g, "texture2D(");
     if (!extDeriv1) {
       s = s.replace(/mat3 cotangentFrame[\s\S]*?return mat3\(T \* invmax, B \* invmax, N\);\s*\}/,
@@ -2615,7 +2617,7 @@ uniform float uLegZ, uPhase, uSpeed, uAttack, uDie, uKind, uHipX, uHipY, uNeckY,
 uniform vec4 uPoseA, uPoseB, uCutM;
 uniform vec2 uKnee;
 ` + (isWebGL2 ? `in vec4 aBone, aWgt;
-uniform vec4 uBones[123];
+uniform vec4 uBones[135];
 uniform float uSkin;
 ` : ``) + `vec3 rgx(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y*c - v.z*s, v.y*s + v.z*c); }
 vec3 rgy(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x*c + v.z*s, v.y, -v.x*s + v.z*c); }
@@ -3303,7 +3305,7 @@ uniform float uLegZ, uPhase, uSpeed, uAttack, uDie, uKind, uHipX, uHipY, uNeckY,
 uniform vec4 uPoseA, uPoseB, uCutM;
 uniform vec2 uKnee;
 ` + (isWebGL2 ? `in vec4 aBone, aWgt;
-uniform vec4 uBones[123];
+uniform vec4 uBones[135];
 uniform float uSkin;
 ` : ``) + `vec3 rgx(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y*c - v.z*s, v.y*s + v.z*c); }
 vec3 rgy(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x*c + v.z*s, v.y, -v.x*s + v.z*c); }
@@ -3463,7 +3465,7 @@ void main() {
     float crk = abs(nz - 0.50 + (n2 - 0.5) * 0.22); ember = max(uBurn * (1.0 - smoothstep(0.004, 0.035, crk)) * (0.55 + 0.45 * sin(uTime * 5.0 + vWorld.y * 7.0 + nz * 20.0)) * 0.55, burnt * smoothstep(0.60, 0.78, nz) * 0.35);
   }
   float ndl = max(dot(N, uLightDir), 0.0);
-  vec2 shInfo = calcShadowCSMInfo(vWorld, N, vDist, ndl);
+  vec2 shInfo = calcShadowCSMInfo(uTeam.r > 0.0 ? vWorld + N * 0.035 : vWorld, N, vDist, ndl);
   float sh = shInfo.x;
 
   if (uDebugShadow > 0.5) {
@@ -6321,7 +6323,7 @@ let gearCam = [0, 0, 0], gearLight = false;
 // Tiles of the artwork for everything built (assets/stoffe.js). Without the file the computed materials stay
 const STOFFE = { tex: null, img: null, n: 0, S: 0 };
 function stoffUpload() {
-  if (!STOFFE.img || contextLost) return; const S = STOFFE.S, n = STOFFE.n, cv = document.createElement("canvas"); cv.width = cv.height = S; const x = cv.getContext("2d", { willReadFrequently: true });
+  if (!STOFFE.img || contextLost || !isWebGL2) return; const S = STOFFE.S, n = STOFFE.n, cv = document.createElement("canvas"); cv.width = cv.height = S; const x = cv.getContext("2d", { willReadFrequently: true });
   if (STOFFE.tex) gl.deleteTexture(STOFFE.tex); STOFFE.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D_ARRAY, STOFFE.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(S) + 1, gl.RGBA8, S, S, n);
   for (let i = 0; i < n; i++) { x.drawImage(STOFFE.img, 0, i * S, S, S, 0, 0, S, S); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(x.getImageData(0, 0, S, S).data.buffer)); }
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const af = gl.getExtension("EXT_texture_filter_anisotropic"); if (af && !isMobile) gl.texParameterf(gl.TEXTURE_2D_ARRAY, af.TEXTURE_MAX_ANISOTROPY_EXT, 4);
@@ -8597,7 +8599,7 @@ function loadSkinModel(file, take, hip, done, sizes = [1]) {
       const clips = {}; for (const k in R.clips) clips[k] = { n: R.clips[k].n, q: clips0[k], l: R.clips[k].l.map(v => v * z) };
       const mesh = buildRig(mb.upload(), D, hip * (sz === sizes[0] ? 1 : z), false), grid = new Map();
       for (let i = 0; i < R.n; i++) { const k = skinCell(pos[i*3] / z, pos[i*3+1] / z, pos[i*3+2] / z); let g = grid.get(k); if (!g) grid.set(k, g = []); g.push(i); }
-      mesh.skin = { size: z, par: R.par, piv: R.piv.map(v => v.map(c => c * z)), bones: R.bones, clips, cyc: R.cyc * z, cycW: R.cycW * z, pos, bi, bw, grid, memo: new Map(), upper: R.bones.map(b => /^(hips|thigh|shin|foot|toe|up_|low_)/.test(b) ? 0 : 1), twin: R.bones.map(b => Math.max(0, R.bones.indexOf(/[.]L$/.test(b) ? b.slice(0, -1) + "R" : /[.]R$/.test(b) ? b.slice(0, -1) + "L" : b))), limp: R.bones.map(b => /^upperarm/.test(b) ? 0.75 : /^forearm/.test(b) ? 0.45 : /^head/.test(b) ? 0.30 : 0), curl: R.bones.map(b => /^neck/.test(b) ? -0.15 : /^tail/.test(b) ? -0.075 : /^jaw/.test(b) ? 0.10 : /^toe[34]/.test(b) ? 0.5 : /^forearm/.test(b) ? 0.5 : 0), legs: R.bones.map(b => /^(thigh|shin|foot|toe)/.test(b) ? 1 : 0), nb: R.par.length, look: R.bones.map((b, i, L) => /^neck/.test(b) ? 0.66 / L.filter(x => /^neck/.test(x)).length : b === "head" ? -0.46 : 0), plumb: R.bones.map(b => /^up_/.test(b) ? -1 : /^foot_/.test(b) ? 1 : 0), drape: R.bones.includes("neck7") ? R.bones.map(b => b === "head" ? 7 : /^neck/.test(b) ? b[4] - 1 : -1) : null };
+      mesh.skin = { size: z, par: R.par, piv: R.piv.map(v => v.map(c => c * z)), bones: R.bones, sway: R.sway, clips, cyc: R.cyc * z, cycW: R.cycW * z, pos, bi, bw, grid, memo: new Map(), upper: R.bones.map(b => /^(hips|thigh|shin|foot|toe|up_|low_)/.test(b) ? 0 : 1), twin: R.bones.map(b => Math.max(0, R.bones.indexOf(/[.]L$/.test(b) ? b.slice(0, -1) + "R" : /[.]R$/.test(b) ? b.slice(0, -1) + "L" : b))), limp: R.bones.map(b => /^upperarm/.test(b) ? 0.75 : /^forearm/.test(b) ? 0.45 : /^head/.test(b) ? 0.30 : 0), curl: R.bones.map(b => /^neck/.test(b) ? -0.15 : /^tail/.test(b) ? -0.075 : /^jaw/.test(b) ? 0.10 : /^toe[34]/.test(b) ? 0.5 : /^forearm/.test(b) ? 0.5 : 0), legs: R.bones.map(b => /^(thigh|shin|foot|toe)/.test(b) ? 1 : 0), nb: R.par.length, look: R.bones.map((b, i, L) => /^neck/.test(b) ? 0.66 / L.filter(x => /^neck/.test(x)).length : b === "head" ? -0.46 : 0), plumb: R.bones.map(b => /^up_/.test(b) ? -1 : /^foot_/.test(b) ? 1 : 0), drape: R.bones.includes("neck7") ? R.bones.map(b => b === "head" ? 7 : /^neck/.test(b) ? b[4] - 1 : -1) : null };
       const attach = (o, list, xb = []) => { const n0 = list.length, b = new Uint8Array((n0 + xb.length) * 8); xb.forEach((v, i) => { b[(n0 + i) * 8] = v; b[(n0 + i) * 8 + 4] = 255; }); list.forEach((v, i) => { for (let k = 0; k < 4; k++) { b[i*8+k] = bi[v*4+k]; b[i*8+4+k] = bw[v*4+k]; } }); o.sbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.sbuf); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); };
       attach(mesh, Array.from(ix), xb);
       for (const c of mesh.rig.cap) if (c && c.data) { const l = []; for (let i = 0; i < c.data.length; i += 12) l.push(skinVertex(mesh.skin, [c.data[i], c.data[i+1], c.data[i+2]])); attach(c, l); }
@@ -12048,7 +12050,7 @@ function levelWorld(b) {
     for (let i = 0; i < 700 && ferns.length < 150; i++) { const [x, z] = spot(2, 104), y = G(x, z); if (y > 2.0 && lvGrade(x, z) < 0.7) ferns.push({ x, y, z, s: 0.5 + R() * 0.8, yaw: R() * 6.28 }); }
     for (let i = 0; i < 700 && bushes.length < 90; i++) { const [x, z] = spot(2, 104), y = G(x, z); if (y > 2.0 && lvGrade(x, z) < 0.7) bushes.push({ x, y, z, s: 0.5 + R() * 0.7, yaw: R() * 6.28 }); }
     rocks(400, 40, 0.7, 2.1); 
-  } else if (bm.trail) trailWorld(bm, { R, free, rock, tree, prop, cell, keep, G });
+  } else if (bm.trail) { trailWorld(bm, { R, free, rock, tree, prop, cell, keep, G }); trailGaps(); }
   else {
     for (let i = 0; i < 900 && boulders.length < 72; i++) { const s = 0.03 + R() * 1.55, [x, z] = VULKAN.at(s, (R() - 0.72) * 26); if (cell(x, z) && lvGrade(x, z) < 0.7 && free(x, z, 1.8)) rock(x, z, 0.9 + R() * R() * 2.2); }
     for (let i = 0; i < 400 && lvProps.length < 46; i++) { const s = 0.02 + R() * 1.55, [x, z] = VULKAN.at(s, (R() - 0.7) * 26); if (cell(x, z) && lvGrade(x, z) < 0.7 && free(x, z, 1)) prop("dead", x, z, 0.7 + R() * 0.5, 0.6 + R() * 0.5, [0.10, 0.085, 0.08]); }
@@ -12130,7 +12132,7 @@ function levelStep(dt) {
     if (host && S.end && !dinos.some(d => d.state !== "DEAD" && hunts(d.kind)) && !spawnQueue.length) { completeMission(); return true; }
   } else if (curMissionIdx === 7 && generator) {
     const w = CANYON.way, g = generator; g.hitFlash = Math.max(0, g.hitFlash - dt * 4); let stop = "";
-    if (g.hp <= 0) { if (host) { explode(g.x, g.y + 1.5, g.z, 12, 0, true, 0); showMsg("DIE BERGUNGSRAUPE IST ZERSTÖRT!", 3); endGame(false); } return true; }
+    if (g.hp <= 0) { if (host) { explode(g.x, g.y + 1.5, g.z, 12, 0, true, 0); showMsg("DIE BERGUNGSRAUPE IST ZERSTÖRT!", 3); lostWhy = "crawl"; endGame(false); } return true; }
     if (!lvNear(g.x, g.z, 17, true)) stop = "WARTET AUF DICH"; else { const f = w.at(S.s + 5.4), f2 = w.at(S.s + 3.8); if (boulders.some(b => b.alive && Math.min(Math.hypot(b.x - f[0], b.z - f[1]), Math.hypot(b.x - f2[0], b.z - f2[1])) < 1.7 + Math.max(b.sx, b.sz) * 0.7)) stop = "GERÖLL IM WEG: SCHIESS ES FREI"; else if (dinos.some(d => d.kind >= 8 && d.kind < 12 && d.state !== "DEAD" && Math.hypot(d.x - f[0], d.z - f[1]) < 3.6)) stop = "EIN TIER STEHT IM WEG"; }
     if (stop && stop !== S.stop && stop[0] === "G") showMsg("GERÖLL BLOCKIERT DIE RAUPE! SCHIESS ODER SPRENG DEN WEG FREI", 3.4); S.stop = stop; if (!stop) S.s += dt * (dinos.some(d => d.state !== "DEAD" && hunts(d.kind) && Math.hypot(d.x - g.x, d.z - g.z) < 40) ? 2.3 : 3.0);
     for (const c of [0.33, 0.66]) if (S.s > w.L * c && crawlCp < c) { crawlCp = c; if (host) g.hp = Math.min(g.maxHp, g.hp + g.maxHp * 0.25); showBanner("KONTROLLPUNKT", "Ab hier geht es weiter, falls die Raupe fällt", 3); }
@@ -12143,7 +12145,7 @@ function levelStep(dt) {
     if (!LVL.lampOn && runTime > 1) { LVL.lampOn = true; if (!player.lamp) toggleLamp(); }
     if (S.esc > 0) {
       S.esc = Math.max(0, S.esc - dt); LVL.mark.push([...CAVE.exit, 0.75, 0.9, 1.0]); lvRocks(dt, false); if (LVL.lit[0] !== 1) { LVL.lit[0] = 1; showBanner("DIE HÖHLE STÜRZT EIN!", "Lauf zum Tageslicht, bevor die Decke fällt", 4); addShake(1.1); SFX.explosion(true); }
-      if (Math.random() < dt * 0.55) addShake(0.35); if (host && lvNear(...CAVE.exit, 5)) { completeMission(); return true; } if (host && S.esc <= 0) { addShake(2); endGame(false); return true; }
+      if (Math.random() < dt * 0.55) addShake(0.35); if (host && lvNear(...CAVE.exit, 5)) { completeMission(); return true; } if (host && S.esc <= 0) { addShake(2); lostWhy = "cave"; endGame(false); return true; }
     } else for (const a of artifacts) if (a.alive) { a.hatch = (a.hatch === undefined ? 14 + Math.random() * 16 : a.hatch) - dt; if (host && a.hatch < 0 && lvNear(a.x, a.z, 34)) { a.hatch = 13; if (dinos.length < 26) for (let i = 0; i < 3; i++) { const q = Math.random() * 6.28; spawnDino(4, a.x + Math.cos(q) * 3, a.z + Math.sin(q) * 3); } } }
   } else if (curMissionIdx === 9) {
     WATER_Y = lerp(ISLES.low, ISLES.high, lvTide(runTime)); const T = levelTide(), key = T.up ? "up" : "down"; if (runTime > 3 && LVL.tide !== key) { if (LVL.tide) showMsg(T.up ? "DIE FLUT KOMMT! RAUS AUS DEN FURTEN" : "EBBE: DIE SANDBÄNKE FALLEN TROCKEN", 3.4); LVL.tide = key; }
@@ -12389,6 +12391,11 @@ function trailWorld(b, K) {
     for (let i = 0; i < 700 && trees.length < 106; i++) { const [x, z, w, H, k] = spot(), v = H * (0.7 + R() * 0.25) * k, X = x + Math.cos(w) * v, Z = z - Math.sin(w) * v; if (cell(X, Z) && T.at(X, Z).g > 7 && lvGrade(X, Z) < 0.7 && free(X, Z, 1.6)) tree(X, Z, 0.75 + R() * 0.45); }
     for (let i = 0; i < 1500 && ferns.length < 300; i++) { const [x, z, w, H, k] = spot(), v = (H * 0.72 + R() * 7) * k, X = x + Math.cos(w) * v, Z = z - Math.sin(w) * v; if (lvGrade(X, Z) < 1.0) ferns.push({ x: X, y: G(X, Z) - 0.05, z: Z, s: 0.7 + R() * 0.8, yaw: R() * 6.28 }); }
   } else for (let i = 0, m = 0; i < 1200 && m < (camp ? 95 : 34); i++) { const [x, z, w, H, k] = spot(), up = R() < 0.6, v = (up && camp ? H + 5 + R() * 8 : H * (0.6 + R() * 0.35)) * k, X = x + Math.cos(w) * v, Z = z - Math.sin(w) * v; if (Math.hypot(X, Z) > 122 || lvGrade(X, Z) > 0.95 || !(up && camp) && (!cell(X, Z) || T.at(X, Z).g < 7 || !free(X, Z, 1.2))) continue; if (lvProps.some(p => p[0] === "dead" && Math.hypot(p[1] - X, p[3] - Z) < 4)) continue; prop("dead", X, Z, 0.6 + R() * 0.55, 0.55 + R() * 0.6, camp ? [0.20, 0.18, 0.19] : [0.52, 0.42, 0.33]); m++; }
+}
+// Two rocks with a gap just too narrow for a triceratops hold it like a trap: of such a pair on the trail only the first one stays
+function trailGaps() {
+  const T = TRAILS[curBiomeIdx], r = b => Math.max(b.sx, b.sz) * 0.72, on = boulders.map(b => { const t = T.at(b.x, b.z); return !b.gate && t.d < t.W + r(b); }), keep = [];
+  boulders.forEach((b, i) => { if (!on[i] || !keep.some(c => c.on && Math.hypot(c.b.x - b.x, c.b.z - b.z) - r(c.b) - r(b) < 3.2)) keep.push({ b, on: on[i] }); }); boulders = keep.map(k => k.b);
 }
 // foot of the arch over gate i
 function archY(T, i) { const [x, z, a] = T.way.at(T.gates[i]), k = 3.7 * (T.neck + 0.2) / 4.0, X = Math.cos(a) * k, Z = -Math.sin(a) * k; return Math.min(getHeight(x + X, z + Z), getHeight(x - X, z - Z), getHeight(x, z)) - 0.1; }
@@ -14679,7 +14686,7 @@ function stepMan(p, dt) {
 function manRaise(p) { const A = p.man && p.man.anim; if (!A || !manReady() || p.down || A.aim > 0.85 && A.sw >= 1 && A.rlW < 0.05 && p.man.held.wep === p.wep) return; A.aim = Math.max(A.aim, 0.9); A.calm = 0; A.sw = A.rl = 1; A.rlW = 0; A.hold = null; Object.assign(p.man.held, { wep: p.wep, md: p.md }); stepMan(p, 0); }
 function manPose(d, dt, K) {
   const p = d.p, C = K.clips, held = d.held, ix = n => K.bones.indexOf(n), J = K.man || (K.man = { s1: ix("spine1"), s2: ix("spine2"), ch: ix("chest"), nk: ix("neck1"), hd: ix("head"), L: ["clav.L","upperarm.L","forearm.L","hand.L"].map(ix), R: ["clav.R","upperarm.R","forearm.R","hand.R"].map(ix), leg: ["L","R"].map(s => ["thigh.", "shin.", "foot."].map(n => ix(n + s))) });
-  const A = d.anim || (d.anim = { M: new Float32Array(K.nb * 12), gait: Math.random(), idle: Math.random(), run: 0, fast: 0, sd: 0, back: 1, way: 1, hip: 0, air: 0, rd: 0, aim: 1, calm: 0, pit: 0, dn: 0, fall: 0, rise: 9, was: false, rl: 1, rlW: 0, kick: 0, fire: 0, hit: 9, hitW: 0, hp: d.hp, drw: 0, gun: 1, lean: 0, wep: p.wep, sw: 1 });
+  const A = d.anim || (d.anim = { M: new Float32Array(45 * 12), gait: Math.random(), idle: Math.random(), run: 0, fast: 0, sd: 0, back: 1, way: 1, hip: 0, air: 0, rd: 0, aim: 1, calm: 0, pit: 0, dn: 0, fall: 0, rise: 9, was: false, rl: 1, rlW: 0, kick: 0, fire: 0, hit: 9, hitW: 0, hp: d.hp, drw: 0, gun: 1, lean: 0, wep: p.wep, sw: 1 });
   const v = Math.hypot(d.vx, d.vz) / d.scale, H = HOLD[held.wep] || HOLD[1], m = d.rider; let hipTo = 0;
   A.idle += dt / 4; A.dt = dt; { const x = held.wep === 12 && p.ax && p.ax.t < 1 && !p.down ? p.ax : null, w = x ? vmKey(x.t, [[0, 0], [0.20, -1], [0.46, 1.25], [0.62, 1.05], [1, 0]])[0] : 0, u = held.wep === 12 ? A.drw : 0; if (x && x.k === 3) { const e = Math.exp(-dt * (x.stall > 0 ? 0 : 8)); A.axY *= e; A.axP *= e; } else { A.axY = x && x.k < 2 ? (x.k ? -1 : 1) * w * 0.40 : 0; A.axP = x && x.k === 2 ? (w < 0 ? w * 0.16 : w * 0.30) : -0.10 * u; } }
   { // legs
@@ -14720,7 +14727,7 @@ function manPose(d, dt, K) {
     for (let k = 0; k < 3; k++) M[o+k*4+3] = P[i*3+k] - (M[o+k*4]*h[0] + M[o+k*4+1]*h[1] + M[o+k*4+2]*h[2]); };
   const joint = i => { const r = K.par[i], h = K.piv[i]; if (r < 0) { for (let k = 0; k < 3; k++) P[i*3+k] = h[k] + _bl[k]; return; } const o = r * 12; for (let k = 0; k < 3; k++) P[i*3+k] = M[o+k*4]*h[0] + M[o+k*4+1]*h[1] + M[o+k*4+2]*h[2] + M[o+k*4+3]; };
   const absQ = i => [G[i*4], G[i*4+1], G[i*4+2], G[i*4+3]], arm = {}, leg = [null, null];
-  for (let i = 0; i < K.nb; i++) {
+  for (let i = 0, n = K.sway && K.sway.length ? K.sway[0].b : K.nb; i < n; i++) {
     const r = K.par[i]; joint(i); const trunk = i === J.s1 || i === J.s2 || i === J.ch; base(q, i, trunk ? calmRun : A.run); qUnit(q);
     if (r < 0) { let o = qMul([0,0,0,0], qAx([0,1,0], hs), q); if (A.lean > 0.001) o = qMul([0,0,0,0], o, qAx([1,0,0], A.lean * 0.4)); put(i, o); continue; }
     const pq = absQ(r); let o;
@@ -14741,6 +14748,7 @@ function manPose(d, dt, K) {
     } else if (F && A.gun > 0.01) for (const s of ["L", "R"]) { const n = J[s].indexOf(i); if (n > 0) { if (n === 1) arm[s] = manArm(mrOf(K), s === "L" ? 1 : -1, [P[i*3], P[i*3+1], P[i*3+2]], F[s], F.pole[s], qMul([0,0,0,0], absQ(K.par[i]), [0,0,0,1])); o = slerpTo(o, arm[s][n-1], A.gun); } }
     put(i, qUnit(o));
   }
+  if (K.sway && K.sway.length) sway(d, A, K, dt);
   if (d.gun && F) { const T = dinoMatrix(d, _wm); M4.mul(d.gun, T, F.M); d.muz = mulPt(d.gun, F.muz); d.shown = A.gun > 0.35; d.nock = F.nock; A.F = F; manDrop(d, A); }
   return A;
 }
@@ -14933,6 +14941,48 @@ function drawDress(aspect) {
   drawCreatures(vmProjM, dM.V, 0, ey, R, false, [0, 0, 0, 1]); world(); gl.uniform1f(wU.uMetal, 0.5); gl.uniform1f(wU.uRough, 0.45);
   NET.held((m, M) => { const g = !!m.tex; gl.uniform1f(wU.uIsVM, g ? 3 : 0); if (g) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex); } put(m, M); }, p); gl.uniform1f(wU.uIsVM, 0);
   for (const k in S) ENV[k] = S[k];
+}
+// ---- cloth and braid that swing (bones sw_*, tools/dinos/schwung.py) ----
+// Every panel first goes where its old bones put it (base). Its lower edge is a weight on a soft spring in the world: it stays behind when the body
+// starts, turns, jumps or stops, is blown by running and wind, falls towards where it hangs on someone standing upright when the body leans or lies, never goes into the body (n: outwards) nor into the ground.
+// hz: how fast it swings back, air: how much running and wind move it, lim: how far (rad), d: how soon it is calm, g: how much it turns to plumb, fl: how much it flutters
+const SWAY = {
+  skirt: { hz: 1.5, air: 0.8, lim: 0.85, d: 0.60, g: 0.25, fl: 0.8 }, scale: { hz: 2.3, air: 0.35, lim: 0.45, d: 0.90, g: 0.25, fl: 0.2 }, coat: { hz: 1.7, air: 0.5, lim: 0.6, d: 0.85, g: 0.25, fl: 0.35 },
+  cape: { hz: 1.2, air: 0.55, lim: 1.0, d: 0.45, g: 0.45, fl: 1.4 }, shawl: { hz: 1.9, air: 0.9, lim: 0.5, d: 0.60, g: 0.2, fl: 0.8 }, tailc: { hz: 1.3, air: 1.0, lim: 0.75, d: 0.50, g: 0.6, fl: 0.9 },
+  braid: { hz: 1.35, air: 0.5, lim: 0.65, d: 0.70, g: 0.7, fl: 0.3 }, band: { hz: 1.9, air: 1.8, lim: 1.2, d: 0.65, g: 0.6, fl: 1.5 }
+};
+const SW_STEP = 1 / 90, _swB = new Float64Array(12), _swI = new Float64Array(9);
+function sway(d, A, K, dt) {
+  const M = A.M, T = dinoMatrix(d, _wm), S2 = 1 / (T[0]*T[0] + T[1]*T[1] + T[2]*T[2]), z = K.size; if (!A.sw_ || A.sw_.K !== K) A.sw_ = { K, t: Math.random() * 9, L: K.sway.map(() => ({ e: [0,0,0], v: [0,0,0], r: null })) };
+  const W = A.sw_, n = dt > 0 ? Math.min(8, Math.ceil(Math.min(dt, 0.09) / SW_STEP)) : 0, h = n ? Math.min(dt, 0.09) / n : 0; W.t += dt;
+  const calm = state === "DRESS" ? 0.15 : 1, gust = (0.55 + 0.45 * Math.sin(W.t * 0.9 + d.x * 0.05) * Math.sin(W.t * 0.37 + d.z * 0.05)) * ENV.windStrength ** 2.6 * calm, wx = 1.1 * gust, wz = 0.5 * gust, floor = (d.rider || d.p.onGround === false ? -1e9 : d.y + 0.015);
+  const storm = 1 + Math.max(0, ENV.windStrength - 1) * calm;
+  for (let s = 0; s < K.sway.length; s++) {
+    const D = K.sway[s], Q = SWAY[D.k] || SWAY.skirt, B = _swB, o = D.b * 12, pv = K.piv[D.b], st = W.L[s]; B.fill(0); for (const [b, w] of D.base) for (let k = 0; k < 12; k++) B[k] += M[b*12+k] * w;
+    const at = (q, t) => [0,1,2].map(k => B[k*4]*q[0]*z + B[k*4+1]*q[1]*z + B[k*4+2]*q[2]*z + (t ? B[k*4+3] : 0)), world = (q, t) => [0,1,2].map(k => T[k]*q[0] + T[4+k]*q[1] + T[8+k]*q[2] + (t ? T[12+k] : 0));
+    const p = [0,1,2].map(k => B[k*4]*pv[0] + B[k*4+1]*pv[1] + B[k*4+2]*pv[2] + B[k*4+3]), r = at(D.tip, 1), P = world(p, 1), R = world(r, 1), N = v3.un(world(at(D.n, 0), 0)), side = [0, 2].filter(k => D.n[k]).map(k => v3.un(world(at([0,1,2].map(i => i === k ? Math.sign(D.n[k]) : 0), 0), 0))), a = v3.sub(R, P), len = Math.hypot(...a) || 1e-3, { e, v } = st;
+    const hang = world([0,1,2].map(k => D.tip[k] * z - pv[k]), 0), sag = [0,1,2].map(k => (hang[k] - a[k]) * Q.g), far = !(st.r && Math.hypot(...v3.sub(R, st.r)) <= Math.max(1.2, dt * 45)), vr = n && !far ? v3.sub(R, st.r).map(q => q / dt) : [0,0,0];   // a jump in place (new round, mounting) shakes nothing
+    const w0 = 6.283 * Q.hz, kk = w0 * w0, cc = w0 * 2 * Q.d, cape = D.k === "cape", lift = D.n[0] && D.n[2] ? (D.k === "scale" ? 0.12 : 0.22) * Math.max(0, Math.hypot(...v3.sub(hang, a)) - 0.15 * len) : 0, out = -0.02 * len, lim = 2 * Math.sin(Q.lim / 2) * len, wd = [wx, 0, wz].map((q, k) => (q - vr[k]) * (k === 1 ? 0.6 : 1)), sp = Math.hypot(...wd), off = cape ? 0.10 * len * Math.min(1, Math.max(sp, Math.hypot(...v)) / 3) : 0, blow = Q.air * (cape && d.rider && d.rider.kind !== 17 ? 0.28 : 1) * 2 / (1 + sp / 12), ph = D.base[0][0] >= K.sway[0].b ? 1.6 + s * 0.9 : s * 0.5;
+    if (far || !st.r) { e[0] = e[1] = e[2] = v[0] = v[1] = v[2] = 0; }
+    const Y = cape ? v3.un(v3.cr(N, [0, 1, 0])) : null; if (cape) { const c = v3.dot(wd, Y) * 0.4; for (let k = 0; k < 3; k++) wd[k] -= Y[k] * c; }   // it is held at both shoulders, sideways it gives less
+    // a raised thigh pushes its panel off (lift)
+    // e: lower edge against its place, v: speed of e. Seen from there the edge feels the acceleration of its place through the wind of the way: -(vr - wind)
+    if (n && !far) { const w = 1 - Math.exp(-dt * 13), o = st.vr || vr, f = o.map((q, k) => lerp(q, vr[k], w)); for (let k = 0; k < 3; k++) v[k] -= clamp(f[k] - o[k], -2.5, 2.5) * 0.8; st.vr = f; } else if (far) st.vr = null;   // evened out: team mates arrive in small steps
+    for (let i = 0; i < n; i++) {
+      // wind only pushes across the cloth: the more it lies in the wind, the less it is lifted. The ripple runs down from the upper to the lower part, each step adds to it
+      const t = W.t - dt + (i + 1) * h, f = v3.un(v3.add(a, e)), al = v3.dot(wd, f), l0 = Math.hypot(...e) / lim, soft = kk * (1 + 20 * Math.max(0, l0 - 0.6) ** 2), fl = kk * len * 0.11 * Q.fl * storm * (Math.min(1, sp / 6) * (0.6 * Math.sin(t * w0 * 1.3 - ph) + 0.4 * Math.sin(t * w0 * 2.35 - ph * 1.7)) + 0.35 * A.run * Math.sin(A.gait * 12.566 - ph));
+      for (let k = 0; k < 3; k++) { v[k] += h * (kk * sag[k] - soft * e[k] - cc * v[k] + blow * (wd[k] - f[k] * al) + N[k] * fl); e[k] += h * v[k]; }
+for (let j = 0; j < side.length; j++) { const X = side[j], c = v3.dot(e, X), least = out + off + lift * (side.length > 1 && j === 0 ? 0.25 : 1); if (c < least) { const u = v3.dot(v, X); for (let k = 0; k < 3; k++) { e[k] += X[k] * (least - c) * 0.6; if (u < 0) v[k] -= X[k] * u; v[k] *= 1 - 5 * h; } } }   // a front panel stays before its thigh and beside it; lying against the body it rubs
+      if (cape) { const c = v3.dot(e, Y), m = 0.38 * len; if (Math.abs(c) > m) { const u = v3.dot(v, Y) * 0.5, r = c - Math.sign(c) * m; for (let k = 0; k < 3; k++) { e[k] -= Y[k] * r; v[k] -= Y[k] * u; } } }
+      const l = Math.hypot(...e), top = lim * 1.1; if (l > top) { const u = v3.dot(v, e) / (l * l); for (let k = 0; k < 3; k++) { if (u > 0) v[k] -= e[k] * u; e[k] *= top / l; } }
+      if (R[1] + e[1] < floor && R[1] >= floor) { e[1] = floor - R[1]; v[1] = Math.max(0, v[1]); }
+    }
+    if (n || !st.r) st.r = R;
+    // the turn that carries the panel from its old direction to the edge, in the space of the body
+    const f = v3.add(a, e), x = [0,1,2].map(k => (T[k*4]*f[0] + T[k*4+1]*f[1] + T[k*4+2]*f[2]) * S2), q0 = v3.un(v3.sub(r, p)), q1 = v3.un(x), cr = v3.cr(q0, q1), co = v3.dot(q0, q1), j = 1 / Math.max(0.05, 1 + co), I = _swI;
+    I[0] = co + cr[0]*cr[0]*j; I[1] = cr[0]*cr[1]*j - cr[2]; I[2] = cr[0]*cr[2]*j + cr[1]; I[3] = cr[1]*cr[0]*j + cr[2]; I[4] = co + cr[1]*cr[1]*j; I[5] = cr[1]*cr[2]*j - cr[0]; I[6] = cr[2]*cr[0]*j - cr[1]; I[7] = cr[2]*cr[1]*j + cr[0]; I[8] = co + cr[2]*cr[2]*j;
+    for (let i = 0; i < 3; i++) { for (let k = 0; k < 4; k++) M[o+i*4+k] = I[i*3]*B[k] + I[i*3+1]*B[4+k] + I[i*3+2]*B[8+k]; M[o+i*4+3] += p[i] - (I[i*3]*p[0] + I[i*3+1]*p[1] + I[i*3+2]*p[2]); }
+  }
 }
 function stepGame(rawDt) {
   stepOwn(rawDt);
@@ -15353,7 +15403,7 @@ function stepGame(rawDt) {
     generator.hitFlash = Math.max(0, generator.hitFlash - rawDt * 4);
     if (curMissionIdx === FORT_MIS) { if (nextWaveTimer > 0 && generator.hp > 0) generator.hp = Math.min(generator.maxHp, generator.hp + rawDt * 6); } else misProg.genTimer = Math.max(0, misProg.genTimer - rawDt);
     if (generator.hp <= 0 && !NET.guest && !NET.vs) {
-      explode(generator.x, generator.y + 1.5, generator.z, 12, 0, true, 0);
+      lostWhy = "gen"; explode(generator.x, generator.y + 1.5, generator.z, 12, 0, true, 0);
       showMsg("GENERATOR ZERSTÖRT!", 3.0);
       endGame(false); return;
     }
@@ -18084,8 +18134,10 @@ renderMissionChips();
 // who dealt the last blow, and what helps against it
 const FOES = ["einem Raptor|Weich zur Seite aus, wenn er springt.", "einem Alpha-Raptor|Er führt das Rudel. Nimm ihn zuerst.", "dem T-Rex|Halt Abstand und ziel auf den Kopf, solange er brüllt.", "einem Flugsaurier|Schau nach oben, sein Schatten verrät den Sturzflug.", "einem Compy-Schwarm|Flamme und Schrot räumen sie auf einmal weg.", "einem Spucker|Bleib in Bewegung, sein Gift fliegt langsam.", "einem Stalker|Er schleicht von hinten an. Achte auf die Pfeile am Rand.", "einem Ankylosaurus|Sein Rücken ist gepanzert. Ziel auf den Kopf.", "einem Triceratops|Er warnt erst. Geh zurück, wenn er scharrt.", "einem Brachiosaurus|Bleib nicht unter seinen Füßen.", "einem Parasaurolophus|Lass die Herde in Ruhe.", "einem Stegosaurus|Halt dich vom Schwanz fern.", "einem Krokodil|Meide tiefes Wasser.", "einem Plesiosaurus|Meide tiefes Wasser.", "einem Schützen|Such Deckung, wenn seine Waffe aufleuchtet.", "einem Schildträger|Ziel auf Beine oder Flanke.", "einem Anführer|Lauf aus dem Feuer, dann hat er eine Pause."];
 let lastStatus = "", foeKind = -1;   // whose portrait the end screen shows
+// The goal was lost, not the player
+let lostWhy = ""; const LOST = { gen: "Der Generator ist zerstört. Bleib in seiner Nähe und schieß zuerst auf die Tiere, die ihn angreifen.", crawl: "Die Bergungsraupe ist zerstört. Bleib dicht bei ihr: In deiner Nähe wird sie repariert.", cave: "Die Höhle ist eingestürzt. Lauf nach dem letzten Nest sofort zum Tageslicht." };
 function deathCause() {
-  foeKind = -1;
+  foeKind = -1; const l = lostWhy; lostWhy = ""; if (LOST[l] && player.hp > 0) return LOST[l];
   if (WHY[lastWhy]) return WHY[lastWhy];
   if (!(lastDmgSrc.t > 0)) return "Gestorben an der Umgebung: Lava, Feuer, Kälte oder ein Sturz.";
   let best = null, bd = 7; for (const d of dinos) { if (d.state === "DEAD") continue; const h = Math.hypot(d.x - lastDmgSrc.x, d.z - lastDmgSrc.z); if (h < bd) { bd = h; best = d; } }
@@ -18096,7 +18148,7 @@ function endGame(won) {
   NET.ended("end"); if (!won) { SFX.fallen(); lvRemember(); } else lvKeep = null;
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   if (score > PROG.bestScore) { PROG.bestScore = score; saveProgress(); }
-  $("endTitle").textContent = won ? "SIEG — KAMPAGNE GEMEISTERT!" : NET.on ? "IHR WURDET GEJAGT" : "DU WURDEST GEJAGT";
+  $("endTitle").textContent = won ? "SIEG — KAMPAGNE GEMEISTERT!" : lostWhy && player.hp > 0 ? "ZIEL VERLOREN" : NET.on ? "IHR WURDET GEJAGT" : "DU WURDEST GEJAGT";
   $("endSub").textContent = won ? "Alle Dinos & der Alpha T-Rex wurden bezwungen!" : `Gefallen in ${MISSIONS[curMissionIdx].title} (Welle ${wave})`;
   $("btnEndless").classList.toggle("hidden", !won);
   { const n = curMissionIdx + 1, ok = !NET.on && n < MISSIONS.length && !!PROG.completedMissions[curMissionIdx]; $("btnEndNext").classList.toggle("hidden", !ok); if (ok) $("btnEndNext").textContent = "Weiter: " + MISSIONS[n].title.replace("MISSION ", "").replace(/: (.)(.*)/, (_, a, b) => ". " + a + b.toLowerCase()); }

@@ -14,7 +14,9 @@ Ideen für später, grob nach Nutzen sortiert.
 - **Spielerfigur: Übergänge glätten.** Hinfallen aus der Hocke, Landung nach geducktem Sprung, Blick beim Reiten genau über hinten, Kopf des Gefallenen im Duell.
 - **Kleidung: Stoff staubt,** wenn ein Streifschuss im Duell nur Umhang oder Rock trifft. Bisher passiert sichtbar nichts.
 - **Kleidung: Pelz wirft Schatten wie Haare** statt wie kleine Karten.
-- **Kleidung: Umhang und Rock schwingen nach.** Der Stoff fällt echt berechnet, bewegt sich im Spiel aber nur mit dem Körper.
+- **Stoff: Schuppenreihe an die Schürze binden,** im Sprint bleibt daneben ein Streifen Hose frei.
+- **Stoff: Wintermantel hinten runder fallen lassen,** in der Mitte bildet sich beim Laufen ein spitzer Keil.
+- **Stoff: Mitspieler bei schlechter Leitung ruhiger,** ungleichmäßige Netzpakete lassen den Stoff etwa doppelt so unruhig werden.
 - **Kleidung: Ein-Datei-Fassung** mit weniger Figuren blendet die Knöpfe der fehlenden aus.
 - **Spielerfigur: Gesicht der Frau weiter verfeinern.** Wimpern, kräftigere Lidlinie, lose Haarsträhnen am Umriss.
 - **Spielerfigur: Laden ohne Ruckler.** Neue Kleidung eines Mitspielers hält das Bild beim ersten Mal bis 0,2 s an, Entpacken in einen Worker legen.

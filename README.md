@@ -205,11 +205,12 @@ Auf dem Startbild, im Mehrspielerraum und im Pausenmenü öffnet **Figur & Kleid
 - **Figur:** Frau oder Mann, mit gleichen Trefferflächen im Duell.
 - **Kleidung:** Jagd (Schutzweste und Rückentrage), Wildnis (ärmelloses Leder, Köcher, Krallenkette), Forschung (langes Hemd, Hut, Halstuch, Fernglas), Winter (Pelzkragen, Mantel, Schneebrille, Handschuhe), Wüste (Tuch über den Schultern, leichter Rock), Schatten (Kapuze und Umhang für die Nacht), Schuppen (Rüstung aus Dinoschuppen und Federn). Jede hat eine eigene Frisur, die Werte im Spiel sind gleich.
 - **Farben:** sechs Stoffe, fünf Hauttöne, sechs Haarfarben. Stirnband, Gurte und Schärpe behalten die Farbe im Team. Pelz, Schnee, Messing und Federn färben nicht mit.
+- **Bewegter Stoff:** Umhang, Rock, Mantel, Schuppen, Zopf und Stirnbandenden schwingen beim Laufen, Anhalten, Springen, Drehen und Reiten nach und wehen im Wind, im Sturm stärker. Trefferflächen ändern sich dadurch nicht.
 - **Eigene Hände:** Haut und Ärmel folgen der Wahl.
 - **Drehen:** ziehen, wischen, `Q` und `E` oder rechter Stick.
 - **Laden:** 14 Modelle zu je etwa 2,5 bis 4 MB, geladen wird nur, was jemand trägt. Was eine Minute niemand trägt, gibt seinen Speicher frei.
 
-Auswahl und Einbau liegen in `tools/gestalt`, die Modelle in `tools/dinos/gestalt.py`, `mensch.py` und `mensch_bau.py`. `index.html`, `multiplayer/client.js` und `multiplayer/ui.html` entstehen aus dem Stand `e16b966` mit `node tools/gestalt/apply.js <index.html von e16b966> index.html <client.js von e16b966> multiplayer/client.js <ui.html von e16b966> multiplayer/ui.html`. Prüfung: `node tools/redteam/figur.js` und `node tools/redteam/einladung.js`.
+Auswahl und Einbau liegen in `tools/gestalt`, die Modelle in `tools/dinos/gestalt.py`, `mensch.py` und `mensch_bau.py`. `index.html`, `multiplayer/client.js` und `multiplayer/ui.html` entstehen aus dem Stand `e16b966` mit `node tools/gestalt/apply.js <index.html von e16b966> index.html <client.js von e16b966> multiplayer/client.js <ui.html von e16b966> multiplayer/ui.html`. Gewicht, Wind und Grenzen je Stoff stehen in `SWAY` in `tools/gestalt/schwung.js`, die Gelenke in `tools/dinos/schwung.py`. Prüfung: `node tools/redteam/figur.js`, `node tools/redteam/stoff.js` und `node tools/redteam/einladung.js`.
 
 ## Missionen 7 bis 11
 
@@ -238,6 +239,10 @@ Drei lange Wege mit je zehn Abschnitten und rund einem Kilometer Strecke. Zwisch
 - **Anzeige:** „Zz“ schläft, „?“ hat Verdacht, „!“ hat dich entdeckt. Das Radar zeigt, wohin sie schauen.
 
 Quelltext in `tools/pfad`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `9a169a5` mit `node tools/pfad/apply.js <index.html von 9a169a5> index.html <client.js von 9a169a5> multiplayer/client.js`. `node tools/pfad/probe.js` spielt alle drei Wege im Browser durch (braucht Playwright).
+
+## Ganze Missionen automatisch durchspielen
+
+`node tools/durchspielen/spielen.js 1-14 NORMAL` spielt die Kampagne am Stück, vom Startbild bis zum Ergebnis. Der Spieler (`tools/durchspielen/bot.js`) hat nur, was ein Mensch auch hat: Laufen, Zielen mit begrenztem Tempo und kleinem Fehler, die Waffen der Mission und selbst verdiente Credits. Einzelne Missionen gehen mit `7` oder `2,9`, die Schwierigkeit mit `EASY` oder `HARD`, Zwischenstände mit `LOUD=1`. `node tools/durchspielen/koop.js 1-14` lässt zwei solche Spieler über den echten Spielserver zusammen spielen (vorher `cd server && npm ci`). Beides braucht Playwright.
 
 ## Controller und Steam Deck
 

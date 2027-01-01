@@ -1,5 +1,5 @@
 // What choosing the figure changes in the page (rep) and in page and multiplayer client together (net)
-rep("function stepGame(rawDt) {\n", f('gestalt.js') + "function stepGame(rawDt) {\n");
+rep("function stepGame(rawDt) {\n", f('gestalt.js') + f('schwung.js') + "function stepGame(rawDt) {\n");
 rep("WILD[kind].props.hipY : kind === 18 ? 1 : 0.82", "WILD[kind].props.hipY : kind > 17 ? 1 : 0.82");
 // ---- figure: everything that was the man's measure comes from the skeleton now ----
 rep("const manReady = () => !!(giantMesh[MAN] && giantMesh[MAN].skin);", "const manReady = () => { for (let k = 18; k < 32; k++) if (giantMesh[k] && giantMesh[k].skin) return true; return false; };");
@@ -84,6 +84,13 @@ rep("vec4 sk = texture(uNormTex, vUV); base = texture(uTex, vUV).rgb * 0.56 * (u
 // fur, scales and feathers share one picture and have no painted normals there (zero length): the surface itself counts
 rep("      N = normalize(mix(N, q, step(0.0, dot(q, N))));\n", "      N = normalize(mix(N, q, step(uTeam.r > 0.0 ? 0.06 : 0.0, dot(q, N))));\n      if (uTeam.r > 0.0 && dot(m, m) < 0.05) { vec3 e = normalize(uCamPos - vWorld); N = normalize(N + e * max(0.0, 0.25 - dot(N, e))); }   // turned away from the eye: no rim of light\n");
 rep("vec3 m = sk.xyz * 2.0 - 1.0;\n", "vec3 m = sk.xyz * 2.0 - 1.0; if (uTeam.r > 0.0 && dot(m, m) < 0.05 && sk.a < 0.30) discard;   // between the hairs of a tuft\n");
+rep("uniform vec4 uBones[123];", "uniform vec4 uBones[135];", 2);
+rep("  }\n  float ndl = max(dot(N, uLightDir), 0.0);\n  vec2 shInfo = calcShadowCSMInfo(vWorld, N, vDist, ndl);", "  }\n  float ndl = max(dot(N, uLightDir), 0.0);\n  vec2 shInfo = calcShadowCSMInfo(uTeam.r > 0.0 ? vWorld + N * 0.035 : vWorld, N, vDist, ndl);");   // thin cloth that turns away from the light throws no saw teeth on itself
+// cloth and braid: extra bones at the end of the list, moved by schwung.js
+rep("bones: R.bones, clips, cyc:", "bones: R.bones, sway: R.sway, clips, cyc:");
+rep("M: new Float32Array(K.nb * 12), gait: Math.random(), idle: Math.random(), run: 0, fast: 0, sd: 0", "M: new Float32Array(45 * 12), gait: Math.random(), idle: Math.random(), run: 0, fast: 0, sd: 0");   // another choice of clothes has other bones
+rep("  for (let i = 0; i < K.nb; i++) {\n    const r = K.par[i]; joint(i); const trunk", "  for (let i = 0, n = K.sway && K.sway.length ? K.sway[0].b : K.nb; i < n; i++) {\n    const r = K.par[i]; joint(i); const trunk");
+rep("    put(i, qUnit(o));\n  }\n  if (d.gun && F)", "    put(i, qUnit(o));\n  }\n  if (K.sway && K.sway.length) sway(d, A, K, dt);\n  if (d.gun && F)");
 // ---- page and client ----
 net('state === "BENCH" || state === "SHOP" || state === "GFX" || state === "LOBBY");', 'state === "BENCH" || state === "DRESS" || state === "SHOP" || state === "GFX" || state === "LOBBY");');
 net("      needGiant(MAN, () => {}); if (N.live) for", "      needLook(lookOf({ look: lookMine, col: 0 })); if (N.live) for");
