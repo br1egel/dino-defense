@@ -25,12 +25,16 @@ wait_healthy() { for _ in $(seq 1 30); do [ "$(state)" = "healthy" ] && return 0
 # Als Rückweg gilt nur ein Stand, der gerade nachweislich läuft.
 BACK=false
 if [ "$(state)" = "healthy" ]; then
-  docker tag "$(docker inspect --format '{{.Image}}' turokkrieger)" turokkrieger:previous
+  IMAGE="$(docker inspect --format '{{.Image}}' turokkrieger)"
+  docker tag "$IMAGE" turokkrieger:running
+  # "previous" ist für den Rückweg von Hand. Ein zweiter Lauf mit demselben Commit darf ihn nicht überschreiben.
+  RUNNING="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' turokkrieger | sed -n 's/^BUILD_COMMIT=//p')"
+  if [ -z "$RUNNING" ] || [ "$RUNNING" != "$BUILD_COMMIT" ]; then docker tag "$IMAGE" turokkrieger:previous; fi
   BACK=true
 fi
 
 echo "==> Bauen"
-compose build   # scheitert der Bau, läuft der bisherige Stand einfach weiter
+compose build --pull   # mit frischem Grundimage; scheitert der Bau, läuft der bisherige Stand einfach weiter
 
 echo "==> Starten und auf den Gesundheitscheck warten"
 if ! compose up -d --no-build || ! wait_healthy; then
@@ -38,11 +42,16 @@ if ! compose up -d --no-build || ! wait_healthy; then
   docker compose logs --tail=40 app >&2 || true
   if $BACK; then
     echo "==> Zurück auf den vorigen Stand" >&2
-    docker tag turokkrieger:previous turokkrieger:latest
+    docker tag turokkrieger:running turokkrieger:latest
     compose up -d --no-build || true
     if wait_healthy; then echo "Der vorige Stand läuft wieder." >&2; else echo "Auch der vorige Stand läuft nicht." >&2; fi
   fi
   exit 1
+fi
+# Git ersetzt die Datei, der laufende Caddy sieht dann noch die alte
+if grep -qE '^TRAEFIK_ENABLE=false' .env && ! compose exec -T caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - Caddyfile; then
+  echo "==> Caddyfile geändert, Caddy neu starten"
+  compose up -d --no-build --no-deps --force-recreate caddy
 fi
 # Nur eigene, nicht mehr benutzte Images entfernen
 docker image prune -f --filter label=app=turokkrieger >/dev/null

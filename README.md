@@ -6,17 +6,17 @@ Dschungel-Dino-Shooter im Browser — Hommage an die 96k-Demo **.kkrieger** und 
 
 Entstanden aus TUROKRIEGER 5.1 von [Mitchel85](https://github.com/Mitchel85) (MIT), seitdem mit neuer Grafik, Kampfphysik, Klängen, Tierwelt, Mehrspieler und Handysteuerung.
 
-**Kurz:** 12 Waffen mit Werkbank, 6 Missionen, Festungsbau, Raptoren, T-Rex und friedliche Herden, Koop und Duell bis vier Spieler, spielbar mit Maus, Handy, Controller und Steam Deck.
+**Kurz:** 14 Missionen, 15 Waffen mit Werkbank, Festungsbau, Reiten und Fliegen, Raptoren, T-Rex, Echsenkrieger und friedliche Herden, wählbare Figur und Kleidung, Koop und Duell bis vier Spieler, spielbar mit Maus, Handy, Controller und Steam Deck.
 
 | Ordner | Inhalt |
 |---|---|
 | `index.html` | das ganze Spiel |
-| `assets/` | Modelle, Texturen und Klänge (~52 MB), nur Benötigtes wird geladen |
+| `assets/` | Modelle, Texturen, Bilder und Klänge (~116 MB), nur Benötigtes wird geladen |
 | `server/`, `multiplayer/` | Spielserver und Netzcode für den Mehrspieler |
 | `Dockerfile`, `docker-compose.yml`, `scripts/` | Betrieb auf dem eigenen Server, siehe [DEPLOY.md](DEPLOY.md) |
 | `tools/` | Quelltext und Blender-Skripte für Modelle und Umbauten |
 
-Keine Libraries im Browser, im Einzelspieler kommen alle Dateien aus dem eigenen Ordner: Gelände, Partikel, Wetter, Atompilze entstehen im Browser (WebGL 2 / GLSL ES 3.00 mit WebGL1-Fallback). Ab Texturqualität 512 kommen acht Fotomaterialien (CC0) aus `assets/textures.js` (~7 MB) dazu. Handys laden stattdessen `assets/textures-klein.js` (~1,4 MB). Die Klänge liegen in `assets/sounds.js` (~3 MB). Fehlt eine der Dateien, läuft das Spiel mit prozeduralen Texturen und eingebautem Synthesizer weiter.
+Keine Libraries im Browser, im Einzelspieler kommen alle Dateien aus dem eigenen Ordner: Gelände, Partikel, Wetter, Atompilze entstehen im Browser (WebGL 2 / GLSL ES 3.00 mit WebGL1-Fallback). Ab Texturqualität 512 kommen gemalte Materialien aus `assets/textures.js` (~5 MB) dazu, dazu Laub und Böden je nach Landschaft. Handys laden stattdessen `assets/textures-klein.js` (~1,8 MB). Die Klänge liegen in `assets/sounds.js` (~3 MB). Fehlt eine der Dateien, läuft das Spiel mit prozeduralen Texturen und eingebautem Synthesizer weiter.
 
 ## Explosionen und große Effekte
 
@@ -57,7 +57,7 @@ Keine Libraries im Browser, im Einzelspieler kommen alle Dateien aus dem eigenen
 
 ## Große Dinos und Herden
 
-- **Triceratops und Brachiosaurus** aus Blender, mit Skelett und Jungtier (`assets/trike.js`, `assets/brachio.js`, je ~3,2 MB, gebaut mit `tools/dinos`). Auf Niedrig, mit WebGL1 oder ohne die Dateien erscheinen berechnete Modelle
+- **Triceratops und Brachiosaurus** aus Blender, mit Skelett und Jungtier (`assets/trike.js`, `assets/brachio.js`, je ~3,2 MB, gebaut mit `tools/dinos`). Mit Texturqualität 128 oder 256, mit WebGL1 oder ohne die Dateien erscheinen berechnete Modelle
 - **Friedliche Herden** in jeder Mission: Triceratops weiden, Brachiosaurus fressen aus den Baumkronen und ziehen durchs Wasser. Sie zählen nicht zu den Gegnern einer Welle
 - **Triceratops** warnt, wenn du zu nahe kommst, und stürmt dann los. Ein Schritt zur Seite rettet dich, eine Barrikade betäubt ihn. Sein Nackenschild hält Kugeln ab, die Flanke nicht
 - **Brachiosaurus** flieht bei Beschuss und zertrampelt Bäume, Raptoren und alles andere im Weg
@@ -70,14 +70,14 @@ Keine Libraries im Browser, im Einzelspieler kommen alle Dateien aus dem eigenen
 - **Stegosaurus:** dreht dir den Stachelschwanz zu, wenn du zu nahe kommst. Wer ihn reizt, wird angestürmt; zur Seite gehen oder sprinten hilft
 - **Krokodil:** lauert am Ufer, faucht kurz und schnappt dann zu. Wer bei der Warnung wegläuft, entkommt
 - **Meeressaurier** (Plesiosaurier): greift nur an, wer im tiefen Wasser schwimmt
-- Modelle aus Blender (`assets/para.js`, `stego.js`, `croc.js`, `plesio.js`, je rund 3 MB), eigene Rufe in `assets/sounds-tiere.js`, Bugwelle und Kielwasser im Wasser. Auf Niedrig erscheinen einfache Modelle
+- Modelle aus Blender (`assets/para.js`, `stego.js`, `croc.js`, `plesio.js`, je rund 3 MB), eigene Rufe in `assets/sounds-tiere.js`, Bugwelle und Kielwasser im Wasser. Mit Texturqualität 128 oder 256 erscheinen einfache Modelle
 - Im Mehrspieler sehen, hören und spüren alle dieselben Tiere
 
 ## Neuer Raptor aus Blender
 
 - **Modell:** Raptor, Alpha und Compys mit geformtem Körper, rund 47.000 einzelnen Schuppen, Hautfalten, Zähnen und Sichelkralle (`assets/raptor.js`, ~3,7 MB, gebaut mit `tools/raptor`)
 - **Bewegung:** Skelett mit 41 Knochen; Laufen ohne rutschende Füße, Ruhe, Biss und Schrei gehen ineinander über
-- **Rückfall:** Auf Niedrig, mit WebGL1 oder ohne die Datei bleibt der berechnete Raptor; `?raptor=alt` zeigt ihn zum Vergleich
+- **Rückfall:** Mit Texturqualität 128 oder 256, mit WebGL1 oder ohne die Datei bleibt der berechnete Raptor; `?raptor=alt` zeigt ihn zum Vergleich
 
 ## T-Rex, Ankylosaurus, Stalker und Spitter
 
@@ -125,11 +125,16 @@ Die Modelle liegen in `tools/gegenstaende`. Nach jeder Änderung dort `node tool
 - **Belagerung:** Die Dinos suchen den leichtesten Weg, nehmen offene Tore und Treppen und greifen sonst die schwächste Stelle an. Stalker springen über eine einfache Wand, der T-Rex zerlegt Holz in Sekunden, Feuer frisst Holz.
 - **Mission 6:** tags bauen, nachts verteidigen. `Enter` ruft die Nacht früher. Wer eine Nacht verliert, macht am letzten Morgen mit der eigenen Burg weiter.
 
+- **Rammen:** Raptor, Alpha, Pirscher, Compy und T-Rex nehmen Anlauf und werfen sich gegen die Wand, der Ankylosaurus schlägt mit der Keule. Getroffene Wände schwanken, beschädigte stehen schief, zerstörte kippen nach innen oder brechen in Blöcke. Wer direkt dahinter steht, wird verletzt.
+- **Speichern:** Allein gespielt wird die Festung tagsüber im Browser gesichert, auch direkt vor der Nacht. Auf dem Startbild geht es bei Mission 6 mit „Weiter vor Nacht N“ weiter, „Festung neu beginnen“ (zweimal drücken) fängt von vorn an. Wer nachts schließt, startet am Tag davor. Koop wird nicht gesichert.
+
+Rammen, Einsturz und Speichern liegen in `tools/ansturm`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `157859c` mit `node tools/ansturm/apply.js <index.html von 157859c> index.html <client.js von 157859c> multiplayer/client.js`.
+
 Quelltext in `tools/festung`, eingebaut mit `node tools/festung/apply.js <index.html ohne Festung> <Ziel> <client.js ohne Festung> <Ziel>`.
 
 ## Waffen umbauen
 
-`U` öffnet die Werkbank, dazu gibt es Knöpfe im Startmenü, in der Pause und beim Upgrade-Händler. Neun Waffen bekommen bis zu vier Teile gleichzeitig: Lauf, Visier, Magazin und Munition. Jedes Teil ist an der Waffe zu sehen, auch bei Mitspielern, und hat einen Vorteil und meist auch einen Preis.
+`U` öffnet die Werkbank, dazu gibt es Knöpfe im Startmenü, in der Pause und beim Upgrade-Händler. Elf Waffen bekommen bis zu vier Teile gleichzeitig: Lauf, Visier, Magazin und Munition. Jedes Teil ist an der Waffe zu sehen, auch bei Mitspielern, und hat einen Vorteil und meist auch einen Preis.
 
 - **Läufe:** zum Beispiel Choke und langer Lauf für die Schrotflinte, Kühlmantel für die Minigun, Breitdüse oder Lanze für den Flammenwerfer
 - **Visiere:** Reflexvisier für schnelles Anlegen, Zielfernrohr mit vierfacher Vergrößerung
@@ -140,6 +145,100 @@ Quelltext in `tools/festung`, eingebaut mit `node tools/festung/apply.js <index.
 
 Quelltext in `tools/umbau`, eingebaut mit `node tools/umbau/apply.js <index.html ohne Werkbank> <Ziel> <client.js ohne Werkbank> <Ziel>`. Die Modelle baut `python3 tools/umbau/mods.py assets/umbau.js` mit Blender (`bpy`).
 
+## Kriegsaxt, Nadelgewehr, Bohrwerfer
+
+- **Kriegsaxt** (`^`, von Anfang an): Antippen schlägt abwechselnd nach links und rechts, Halten holt zum Wuchtschlag aus. Sie ist lautlos, von hinten tötet der Wuchtschlag ahnungslose Krieger und schlafende Tiere. Sie bleibt in Holz stecken und hinterlässt Kerben, an Stein prallt sie ab. Nur zu Fuß.
+- **Nadelgewehr** (`I`, ab Mission 11): Die Nadeln bleiben stecken und leuchten, je mehr, desto heller. Die achte innerhalb von gut zwei Sekunden zündet alle zusammen.
+- **Bohrwerfer** (`L`, ab Mission 12): Das Fadenkreuz rastet auf einem Ziel ein, das Geschoss lenkt nach, bohrt sich ein und birst. Jedes geladene Geschoss zählt sofort, Schießen bricht das Laden ab.
+- **Umbauteile:** Nadelgewehr mit langem Lauf, Zielfernrohr, großem Magazin und Bündelnadeln (zünden ab fünf), Bohrwerfer mit langen Rohren, Tiefbohrer (ein Ziel) oder Splitterkopf (Gruppen).
+
+Quelltext in `tools/neuwaffen`, Modelle in `tools/weapons/neu.py` (`assets/waffen-neu.js`, 1,8 MB). `index.html` und `multiplayer/client.js` entstehen aus dem Stand `996631c` mit `node tools/neuwaffen/apply.js <index.html von 996631c> index.html <client.js von 996631c> multiplayer/client.js`.
+
+## Munition im Gefecht wechseln
+
+Nachladen lange drücken (`R`, am Controller X, am Handy LADEN): Die Waffe sinkt aus dem Bild, jede halbe Sekunde kommt die nächste Sorte, die du an der Werkbank gekauft hast. Loslassen baut sie ein und lädt neu, Feuern bricht ab und lässt die alte Sorte drin. Kurz drücken lädt wie bisher.
+
+Quelltext in `tools/schliff`, dort auch die Klänge der Axt (`python3 tools/schliff/axt.py` baut `assets/sounds-axt.js`) und die Kerben bei Mitspielern. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `cf07aa6` mit `node tools/schliff/apply.js <index.html von cf07aa6> index.html <client.js von cf07aa6> multiplayer/client.js`.
+
+## Echsenkrieger
+
+Aufrecht gehende Krieger mit Waffen, ab Welle 1 oder 2 in allen Missionen außer der Kristallhöhle und dem Duell und in jeder Nacht der Festungsmission.
+
+- **Schütze** (120 LP): Dreiersalven aus der Deckung. Vor dem Schuss leuchtet die Waffe auf. Er duckt sich, lädt nach, wechselt die Stellung und geht dir in die Flanke.
+- **Schildträger** (190 LP, Schild 260): rückt vor und schlägt mit dem Hackmesser. Der Schild hält Schüsse auf, nicht aber Treffer in Beine, Flanke und Rücken, Blitz und Frost. Hartkern geht teilweise durch.
+- **Anführer** (420 LP, rotes Banner): wirft Feuertöpfe im hohen Bogen und treibt die anderen an. Fällt er, zögern sie. Er lässt Leben und Munition fallen.
+- **Festung:** Schildträger schlagen Wände ein, Schützen und Anführer decken sie dabei. Geschütze treffen zuerst den Schild.
+- **Schwierigkeit:** auf LEICHT schießt nur einer zugleich und ungenauer, auf HART drei und mit kürzerer Vorwarnung.
+
+Quelltext in `tools/krieger`, Körper und Bewegungen in `tools/dinos/krieger.py`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `b49f3f9` mit `node tools/krieger/apply.js <index.html von b49f3f9> index.html <client.js von b49f3f9> multiplayer/client.js`. Die Waffen baut `python3 tools/krieger/gear.py assets/krieger-waffen.js` mit Blender (`bpy`).
+
+## Reiten und fliegen
+
+`H` ruft den Flugsaurier, `J` den Triceratops, `E` steigt auf und ab. Beide kommen gesattelt, warten neben dir, und du kämpfst mit allen Waffen aus dem Sattel. Controller: Steuerkreuz ▲ oder ▼ halten, `X` aufsteigen, `B` absteigen. Handy: BAU, dann Flugsaurier oder Triceratops.
+
+- **Flugsaurier** (380 LP, 9,5 m Spannweite): `W` fliegt, wohin du schaust, `Leertaste` steigt, `Umschalt` fliegt schnell, `C` landet. Er hält sich etwa zwei Minuten in der Luft und erholt sich am Boden. Wer oben bleibt, wird nach 8 Sekunden von wilden Flugsauriern gejagt. `E` in der Höhe landet erst, ein zweites `E` springt ab, und ein tiefer Fall kostet Leben.
+- **Triceratops** (1300 LP): `Umschalt` galoppiert und rammt, `Leertaste` stößt mit den Hörnern zu. Raptoren und Schildträger fallen beim ersten Stoß, der T-Rex steckt viel weg. Mauern halten beides auf.
+- **Schaden** trifft vor allem das Tier. Unter 35 % warnt es, bei null flieht es und kommt nach 45 Sekunden halb erholt zurück.
+- **Grenzen:** Kein Reittier im Duell und in der Kristallhöhle, in den Missionen 12 bis 14 nur der Triceratops. In den Missionen 7, 8, 10 und 11 darfst du erst nach dem ersten Abschluss fliegen. Ziele wie Signalfeuer oder Vorräte zählen nur vom Boden aus.
+- **Koop:** Jeder hat sein eigenes Tier, und alle sehen einander reiten.
+
+Auch die wilden Flugsaurier tragen den neuen Körper, sobald er geladen ist.
+
+Quelltext in `tools/reiten`, das Tier in `tools/dinos/flugsaurier.py`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `258a1df` mit `node tools/reiten/apply.js <index.html von 258a1df> index.html <client.js von 258a1df> multiplayer/client.js`. Den Sattel des Triceratops baut `python3 tools/reiten/sattel.py assets/sattel.js` mit Blender (`bpy`).
+
+## Mitspieler und Spielerfigur
+
+Mitspieler, Reiter und der eigene Schatten haben jetzt einen modellierten Körper mit Gesicht, Kleidung und Ausrüstung.
+
+- **Bewegungen:** gehen, laufen, sprinten, seitwärts, schleichen, springen und landen, reiten, zu Boden gehen und wieder aufstehen. Beim Drehen setzt die Figur die Füße um, im Sprung und nach dem Fall federn die Knie.
+- **Waffen:** Alle fünfzehn liegen in den Händen, Gewehre an der Schulter. Man sieht, wohin jemand zielt, ob er nachlädt, wechselt oder den Bogen spannt. Der Rückstoß hängt von der Waffe ab, und wer umfällt, verliert sie aus der Hand.
+- **Unterscheiden:** Stirnband, Armbänder und Deckenrolle tragen die Spielerfarbe, dazu hat jede Farbe eigene Haut, Haare, Kleidung und Größe.
+- **Duell:** Treffer zählen am sichtbaren Körper samt Armen und Beinen.
+- **Laden:** `assets/mensch.js` (2,4 MB) kommt im Mehrspieler sofort, allein erst in einer ruhigen Phase und auf Touch-Geräten gar nicht. Mit Texturqualität 128 oder 256, mit WebGL1 oder ohne die Datei bleibt die einfache Figur.
+
+Quelltext in `tools/figur`, Körper und Bewegungen in `tools/dinos/mensch.py`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `1d1ff2f` mit `node tools/figur/apply.js <index.html von 1d1ff2f> index.html <client.js von 1d1ff2f> multiplayer/client.js`.
+
+## Figur und Kleidung wählen
+
+Auf dem Startbild, im Mehrspielerraum und im Pausenmenü öffnet **Figur & Kleidung** eine drehbare Vorschau. Die Wahl bleibt im Browser gespeichert und kommt bei allen Mitspielern an.
+
+- **Figur:** Frau oder Mann, mit gleichen Trefferflächen im Duell.
+- **Kleidung:** Jagd (Schutzweste und Rückentrage), Wildnis (ärmelloses Leder, Köcher, Krallenkette), Forschung (langes Hemd, Hut, Halstuch, Fernglas), Winter (Pelzkragen, Mantel, Schneebrille, Handschuhe), Wüste (Tuch über den Schultern, leichter Rock), Schatten (Kapuze und Umhang für die Nacht), Schuppen (Rüstung aus Dinoschuppen und Federn). Jede hat eine eigene Frisur, die Werte im Spiel sind gleich.
+- **Farben:** sechs Stoffe, fünf Hauttöne, sechs Haarfarben. Stirnband, Gurte und Schärpe behalten die Farbe im Team. Pelz, Schnee, Messing und Federn färben nicht mit.
+- **Eigene Hände:** Haut und Ärmel folgen der Wahl.
+- **Drehen:** ziehen, wischen, `Q` und `E` oder rechter Stick.
+- **Laden:** 14 Modelle zu je etwa 2,5 bis 4 MB, geladen wird nur, was jemand trägt. Was eine Minute niemand trägt, gibt seinen Speicher frei.
+
+Auswahl und Einbau liegen in `tools/gestalt`, die Modelle in `tools/dinos/gestalt.py`, `mensch.py` und `mensch_bau.py`. `index.html`, `multiplayer/client.js` und `multiplayer/ui.html` entstehen aus dem Stand `e16b966` mit `node tools/gestalt/apply.js <index.html von e16b966> index.html <client.js von e16b966> multiplayer/client.js <ui.html von e16b966> multiplayer/ui.html`. Prüfung: `node tools/redteam/figur.js` und `node tools/redteam/einladung.js`.
+
+## Missionen 7 bis 11
+
+Jede hat eine eigene Landschaft, eigenes Licht und Wetter und ein Ziel, das man anders spielt.
+
+- **Eisgipfel:** Der Weg führt über Felsstufen nach oben. Kälte zieht erst Wärme, dann Leben ab, im Schneesturm und in der Höhe schneller. Brennende Signalfeuer wärmen. Der See ist zugefroren und glatt.
+- **Knochenschlucht:** Die Raupe fährt nur, wenn jemand bei ihr ist, und bleibt vor Geröll stehen, das man freischießt. Wer dicht daneben steht, repariert sie. Sandstürme nehmen die Sicht.
+- **Kristallhöhle:** Dunkel, nur Kristalle, Pilze und die Taschenlampe leuchten. Nester brüten Compys aus. Orbital-Schläge kommen nicht durch den Fels.
+- **Koralleninseln:** Bei Ebbe verbinden Sandbänke die Inseln, bei Flut muss man schwimmen und ist langsam. Die Anzeige zählt bis zum Wechsel.
+- **Feuerberg:** Die Lava steigt, wer trödelt, verbrennt. Glühende Brocken fallen vom Himmel. Im Krater wartet der Boss.
+- **Orientierung:** Lichtsäulen und Rauten auf dem Radar zeigen die nächsten Ziele. Steile Wände halten Spieler und Tiere auf, die Tiere suchen sich Wege außen herum.
+
+Quelltext in `tools/level`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `37bafd1` mit `node tools/level/apply.js <index.html von 37bafd1> index.html <client.js von 37bafd1> multiplayer/client.js`. `node tools/level/probe.js` spielt alle fünf Missionen im Browser durch (braucht Playwright).
+
+## Missionen 12 bis 14
+
+Drei lange Wege mit je zehn Abschnitten und rund einem Kilometer Strecke. Zwischen den Abschnitten liegt ein enges Tor mit Stufen, es gibt keine Wellen.
+
+- **Grüne Schlucht:** Stufe um Stufe hinauf durch den Dschungel, in der Mitte schläft ein T-Rex.
+- **Echsenlager:** Nachts hinab durch die Lager der Echsenkrieger. Die Taschenlampe verrät dich.
+- **Wolkengrat:** Ein schmaler Grat über den Wolken. Wer abstürzt, verliert 25 Leben und steht wieder am letzten sicheren Fleck.
+- **Gegner:** Jede Gruppe bleibt in ihrem Abschnitt, streift umher, hält Wache oder schläft. Sie sieht und hört nur ein Stück weit. Bemerkt sie dich, jagt sie, kehrt aber um, wenn du weit genug weg oder neun Sekunden außer Sicht bist.
+- **Schleichen:** `Y`, am Handy LEISE, am Controller R3. Geduckt, im Gebüsch, im Dunkeln und bei Regen wirst du schlechter bemerkt, Schüsse und Rennen hört man weit. An fast allen Gruppen kommt man ohne Kampf vorbei, das gibt einen Bonus. Der erste Treffer auf ein ahnungsloses Tier zählt doppelt.
+- **Tor:** Solange eine Gruppe jagt, ist das Tor hinter ihrem Abschnitt zu.
+- **Kontrollpunkte:** Jedes Tor ist einer. Allein hast du drei Leben, im Koop helft ihr einander auf.
+- **Anzeige:** „Zz“ schläft, „?“ hat Verdacht, „!“ hat dich entdeckt. Das Radar zeigt, wohin sie schauen.
+
+Quelltext in `tools/pfad`. `index.html` und `multiplayer/client.js` entstehen aus dem Stand `9a169a5` mit `node tools/pfad/apply.js <index.html von 9a169a5> index.html <client.js von 9a169a5> multiplayer/client.js`. `node tools/pfad/probe.js` spielt alle drei Wege im Browser durch (braucht Playwright).
+
 ## Controller und Steam Deck
 
 Controller anschließen und eine Taste drücken, die Hinweise im Bild wechseln von selbst (Xbox, PlayStation, Steam Deck).
@@ -149,12 +248,13 @@ Controller anschließen und eine Taste drücken, die Hinweise im Bild wechseln v
 | Linker Stick, L3 / LS | laufen, Sprint an und aus | |
 | Rechter Stick | umsehen | |
 | R2 / RT, L2 / LT | feuern, zielen | R2 platziert |
-| R1 / RB | nächste Waffe, halten: Ring mit allen 12 (rechter Stick wählt, loslassen nimmt) | |
+| R1 / RB | nächste Waffe, halten: Ring mit allen 15 (rechter Stick wählt, loslassen nimmt) | |
 | L1 / LB | bauen | nächstes: Turret, Barrikade, Mine, aus |
 | A, B | springen, – | platzieren, abbrechen |
 | X, Y | nachladen, letzte Waffe | |
 | Steuerkreuz ◀ ▶ | Waffen blättern, leere werden übersprungen | |
 | Steuerkreuz ▲ | Taschenlampe | |
+| R3 / RS | schleichen (Missionen 12 bis 14) | |
 | View, Menü | Upgrades, Pause | |
 
 In Menüs: Steuerkreuz oder linker Stick, A wählt, B geht zurück, rechter Stick blättert. Name und Raumcode gehen über eine eigene Bildschirmtastatur. Tempo, Zielhilfe, Vibration und umgekehrtes Hoch/Runter stehen unter Grafik im Abschnitt Controller.
@@ -213,7 +313,7 @@ Der Mehrspieler braucht den kleinen Spielserver aus `server/` (Docker, siehe [DE
 - **Vegetation:** 5 Arten (Palmen, Dschungelbäume mit Brettwurzeln & Lianen, Riesenfarne, blühende Büsche, Schilf) + bis 28.000 Grashalme (20.000 auf Hoch) mit LOD, Wind, Schockwellen-Verformung
 - **Partikel** mit Soft-Depth-Fade, Funken, Rauch, Staub, Asche, Säure, Frost; bis 160 Decals (112 auf Hoch; Blut, Brand, Säure) im Ringpuffer
 - **Viewmodels:** Hände/Finger, Armschiene, Kimme & Korn, Schienen, Kabel, Reload-Animation, Sway/Bob, Hülsenauswurf, sichtbare 3D-Upgrades, echtes ADS (RMB)
-- **3 Biome:** Dschungel, Tempel-Ruine, Sumpf/Krater — eigene Höhen, Wasserstände, Farben
+- **8 Landschaften:** Dschungel, Tempel-Ruine, Sumpf/Krater, Eisgipfel, Schlucht, Höhle, Inseln, Vulkan — eigene Höhen, Wasserstände, Farben
 
 ## Kampagne
 
@@ -225,10 +325,15 @@ Der Mehrspieler braucht den kleinen Spielserver aus `server/` (Docker, siehe [DE
 | 4 | Krater des Königs | 3-Phasen-Alpha-T-Rex vernichten (Sumpf/Krater) |
 | 5 | Endlos-Krone | Endlos-Wellen mit rotierenden Modifikatoren |
 | 6 | Festung | tagsüber eine Burg bauen, fünf Nächte den Generator verteidigen (900 HP) |
+| 7 | Eisgipfel | vier Signalfeuer bis zum Gipfel entzünden, ohne zu erfrieren |
+| 8 | Knochenschlucht | eine Bergungsraupe durch das Labyrinth der Schlucht begleiten |
+| 9 | Kristallhöhle | fünf Brutnester zerstören, dann in 85 s aus der einstürzenden Höhle |
+| 10 | Koralleninseln | bei Ebbe und Flut fünf Funkteile sammeln und einen Notruf senden |
+| 11 | Feuerberg | schneller als die Lava zum Krater, dort den Lavakönig besiegen |
 
 Fortschritt: XP, Level, Credits, Upgrade-Menü (`B`) zwischen den Wellen, Deployables `C` Turret / `V` Barrikade / `X` Mine, Schwierigkeitsgrade, Speichern in `localStorage`.
 
-## Waffen (12)
+## Waffen (15)
 
 | Taste | Waffe |
 |---|---|
@@ -244,6 +349,9 @@ Fortschritt: XP, Level, Credits, Upgrade-Menü (`B`) zwischen den Wellen, Deploy
 | `0` | Orbitaler Schlag |
 | `-` | Streu-Granatwerfer |
 | `=` | Kryo-Plasmagewehr |
+| `^` | Kriegsaxt |
+| `I` | Nadelgewehr |
+| `L` | Bohrwerfer |
 
 ## Gegner
 
@@ -282,16 +390,19 @@ Neu gesculptet: horizontale Theropoden-Wirbelsäule mit Gegengewichts-Schwanz, S
 
 - **Erkennung:** automatisch, spätestens bei der ersten Berührung; erzwingbar per `?touch=1`. Kurze Erklärung beim ersten Start
 - **Links:** laufen, über den Ring hinaus nach vorn schieben zum Sprinten · **Rechts:** wischen zum Umsehen
-- **Tasten:** FEUER, ZIEL, SPRUNG, LADEN, SPEZIAL, LICHT (Taschenlampe), BAU (Turret/Barrikade/Mine), Pause, Upgrades, Einstellungen; Waffenleiste und Rad mit allen 12 Waffen
+- **Tasten:** FEUER, ZIEL, SPRUNG, LADEN, SPEZIAL, LICHT (Taschenlampe), LEISE (schleichen, Missionen 12 bis 14), BAU (Turret/Barrikade/Mine), Pause, Upgrades, Einstellungen; Waffenleiste und Rad mit allen 15 Waffen
 - **Einstellbar:** Tempo beim Umsehen, Tastengröße, Auto-Feuer, Ziel-Assistenz, Vibration, Bildrate (Sparsam/Flüssig/Max)
+- **Download:** Auch `Niedrig` lädt die großen Tiermodelle, beim ersten Besuch rund 42 MB schon im Startmenü. Mit Texturqualität 256 entfallen sie ab dem nächsten Laden
 - **Grafikstufe:** schnelle Handys `Mittel`, andere `Niedrig`; die Auflösung wird laufend an die Bildrate angepasst
 - **Hochformat:** Hinweis mit Knopf für Vollbild im Querformat; Pause bei App-Wechsel und Zurück-Taste
 
 ## Steuerung
 
 - `WASD` + Maus, Linksklick feuern, `RMB` ADS
-- `1`–`9`, `0`, `-`/`N`, `=`/`K` / `Q` / Mausrad — Waffe
-- `F` Taschenlampe, `R` Nachladen, `Shift` Sprint, `Leertaste` Sprung
+- `1`–`9`, `0`, `-`/`N`, `=`/`K`, `^`, `I`, `L` / `Q` / Mausrad — Waffe
+- `H` Flugsaurier, `J` Triceratops rufen, `E` auf- und absteigen
+- `Y` Schleichen (Missionen 12 bis 14)
+- `F` Taschenlampe, `R` Nachladen (lange: andere Munition), `Shift` Sprint, `Leertaste` Sprung
 - `B` Upgrades, `U` Werkbank, `T` Festung bauen, `C`/`V`/`X` + `E` Deployables, `G` Grafik, `M` Motion Blur, `O` FPS, `Esc`/`P` Pause
 
 ## Tests
@@ -305,7 +416,9 @@ Neu gesculptet: horizontale Theropoden-Wirbelsäule mit Gegengewichts-Schwanz, S
 | Was | Quelle | Lizenz |
 |---|---|---|
 | Spiel (Grundlage) | TUROKRIEGER 5.1 von [Mitchel85](https://github.com/Mitchel85) | MIT |
-| Fototexturen | [Poly Haven](https://polyhaven.com), Liste in [assets/CREDITS.md](assets/CREDITS.md) | CC0 |
+| Texturen, Laub und Menübilder | eigene, mit KI erzeugte Artworks, siehe [assets/CREDITS.md](assets/CREDITS.md) | nur als Teil dieses Spiels |
+| Spielerfiguren | Grunddaten von MakeHuman, siehe [assets/CREDITS.md](assets/CREDITS.md) | CC0 |
+| Körper, Kleidung und Haut der Spielerfigur | [MakeHuman](https://static.makehumancommunity.org) (Data Collection AB, Joel Palmius, Jonas Hauquier), Liste in [assets/CREDITS.md](assets/CREDITS.md) | CC0 |
 | Aufgenommene Klänge | Free Firearm Sound Library, Kenney, OpenGameArt, Freesound, Liste in [assets/SOUNDS.md](assets/SOUNDS.md) | CC0 |
 | Erzeugte Klänge | [ElevenLabs](https://elevenlabs.io) (Text to Sound Effects) | nur als Teil dieses Spiels, nicht einzeln weitergeben |
 

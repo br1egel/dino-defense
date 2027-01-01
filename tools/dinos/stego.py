@@ -45,10 +45,23 @@ def parts():
     for (cx, cz, r, n, e, b) in ((.245,-.370,.026,3,.082,'toe_h'), (.262,.352,.022,4,.072,'toe_f')):
         for a in np.radians(np.linspace(-46, 46, n)): s, c = np.sin(a), np.cos(a); x, z = cx+e*s, cz-.02+e*1.1*c; out.append((*tube([(x,.044,z-.002,r),(x+.014*s,.034,z+.014*c,r*.95),(x+.026*s,.019,z+.028*c,r*.62),(x+.029*s,.010,z+.031*c,r*.2)], 8, 1, 1.0), 2, b))
     return out
+LEAF = []
+def leaf(P):
+    """the big plate of the sheet D14 on every plate: place on the plate (forward, up) -> picture"""
+    from scipy.ndimage import map_coordinates
+    from blattfarbe import picture, grade
+    if not LEAF: LEAF.append(picture('stego-seite.jpg', even=.1)[5:150, 410:550])
+    best = np.full(len(P), 9.); px = np.zeros((len(P), 2))
+    for i, (z, h, l) in enumerate(ROW):
+        sd = 1 if i % 2 else -1; sl = np.interp(z+.05, *SPINE)-np.interp(z-.05, *SPINE); up = np.array([sd*np.sin(.26), np.cos(.26), -sl*4.0-.10]); up /= np.linalg.norm(up); fw = np.array([0, sl*10, 1.]); fw -= up*(fw@up); fw /= np.linalg.norm(fw)
+        d = P-np.array([sd*np.interp(z, [-1.7,-1.2,-.4,.3,.8], [.012,.022,.045,.040,.020]), np.interp(z, *SPINE)-.030, z]); u = d@up/h; w = (d@fw+.06*l*u)/(l*.5); o = np.abs(d@np.cross(up, fw))/h*3+np.maximum(np.abs(w)-1, 0)+np.maximum(-u, 0)+np.maximum(u-1, 0); m = o < best; best = np.where(m, o, best)
+        px[m] = np.stack([5+2+(1-np.clip(u, 0, 1))*128, 70-w*56+np.clip(u-.5, 0, 1)*22], 1)[m]
+    return grade(np.stack([map_coordinates(LEAF[0][..., i], [px[:, 0]-3, px[:, 1]], order=1, mode='nearest') for i in range(3)], 1))
 def part_paint(P, k, c, r):
     """Plates: horn-brown foot, warm flush towards the edge, grooves; tail spikes pale."""
     pl = k == 6; base = np.interp(P[:, 2], *SPINE); h = np.clip((P[:, 1]-base)/np.interp(P[:, 2], [-1.5,-1.2,-.4,.2,.8], [.10,.20,.46,.30,.08]), 0, 1.1); n = fbm(P*[9, 9, 9], 3); g = noise(P*[30, 5, 46]); ve = 1-ss(0, .10, np.abs(noise(P*[6, 7, 15]+3)))
     q = mix(np.array([.105,.085,.050]), np.array([.300,.100,.034]), ss(.15, .75, h+n*.25)); q = mix(q, np.array([.480,.260,.085]), ss(.74, 1.02, h+n*.18)*.85); q = mix(q, np.array([.120,.030,.018]), ve*ss(.10, .35, h)*(1-ss(.8, 1, h))*.55); q = q*(1+g*.40)[:, None]
+    if pl.any(): q[pl] = leaf(P[pl])*1.1
     sp = (k == 2) & (P[:, 1] > .6); t = ss(.05, .30, np.abs(P[:, 0])); s = mix(np.array([.140,.110,.070]), np.array([.520,.450,.320]), t)*(1+noise(P*[14, 60, 60])*.5)[:, None]
     c = np.where(pl[:, None], q, np.where(sp[:, None], s, c)); return np.clip(c, .004, .8), np.where(pl, .52+.10*g, r)
 def part_bump(P, k):
@@ -63,13 +76,23 @@ def folds(P):
     h -= creases(P+9, (0,.95,.2), 17, 6)*.0030*(1-ss(.42, .58, y)); h -= creases(P, (0,0,1), 15, 3)*.0036*(1-ss(-1.25, -.95, z))
     return h*(1-.8*head)+(fbm(P*9, 2)*.0052+fbm(P*25, 2)*.0026)*(1-.85*head)
 def scale_size(P): a = mirror(P); x, y, z = a.T; r = np.full(len(P), .0066); r = r*(1-.28*(1-ss(.35, .55, y))*(z < .5)); r = r*(1-.50*ss(.86, .96, z)); big = noise(P*7.5+11); r = np.where((big > .26) & (y > .55) & (z < .6), r*1.95, r); return r*(1-.35*near(a, EYE, .035))
-def paint(P, N, rnd):
+def plain(P, N, rnd):
     a = mirror(P); x, y, z = a.T; n1, n2, wob = fbm(P*3.0, 3), fbm(P*10.0+5, 2), noise(P*1.6+3); hd = ss(.88, .98, z)
     k = np.clip((y-np.interp(z, [-1.9,-1.2,-.6,0,.4,.7,1.], [.70,.78,.66,.50,.42,.46,.46]))/np.interp(z, [-1.9,-1.2,-.6,0,.4,.7,1.], [.06,.18,.52,.66,.46,.24,.14])+n1*.24, 0, 1.2)
     back, side, belly = np.array([.044,.050,.024]), np.array([.150,.118,.052]), np.array([.330,.262,.150]); dark = np.array([.022,.022,.014]); c = mix(belly, side, ss(.06, .38, k)); c = mix(c, back, ss(.55, 1.0, k))
     sp = noise(P*[7.5, 7.5, 7.5]+21)+n2*.18; c = mix(c, dark, ss(.16, .27, sp)*ss(.30, .55, k)*(1-hd)*.75); c = mix(c, np.array([.340,.215,.075]), ss(.07, .13, sp)*(1-ss(.15, .20, sp))*ss(.30, .50, k)*(1-hd)*.70)       # dark patches with an ochre edge
     c = mix(c, np.array([.215,.095,.034]), ss(.80, 1.05, k+n2*.2)*.45); c = mix(c, np.array([.150,.130,.075]), hd*.5); c = mix(c, dark, hd*near(a, EYE, .032)*.6); c = mix(c, np.array([.055,.045,.032]), ss(1.165, 1.215, z+n2*.01)*.9)
     c = mix(c, np.array([.066,.054,.036]), (1-ss(.08, .28, y))*.65); v = 1+(rnd-.5)*.36; v = np.where(rnd > .96, 1.4, v); v = np.where(rnd < .04, .62, v); return np.clip(c*(v*(1+n2*.34))[:, None], .004, .8)
+# ---- the painted sheet laid over the sculpt, the form bent into its outline (blattkleid.py) ----
+SIDE = [(1.283, 0.438, 21, 355), (1.013, 0.602, 100, 305), (0.801, 0.667, 173, 293), (0.598, 0.794, 257, 243), (0.358, 1.016, 307, 193), (-0.013, 1.213, 400, 153), (-0.252, 1.252, 497, 141), (-0.623, 1.191, 600, 160), (-0.798, 1.121, 687, 187), (-1.06, 0.968, 767, 230), (-1.278, 0.898, 840, 267), (-1.518, 0.826, 933, 283), (-1.976, 0.735, 1125, 283), (-1.627, 0.711, 1000, 315), (-1.234, 0.757, 800, 325), (-0.776, 0.75, 693, 330), (-0.471, 0.608, 620, 357), (-0.187, 0.51, 483, 388), (0.179, 0.467, 383, 393), (0.402, 0.347, 280, 397), (0.576, 0.427, 237, 377), (0.936, 0.456, 100, 361), (1.209, 0.412, 37, 360), (-0.39, 1.655, 498, 12), (-0.608, 1.61, 595, 27), (-0.815, 1.477, 701, 78), (-0.994, 1.326, 762, 142), (-1.136, 1.171, 810, 183), (-1.256, 1.06, 825, 221), (-1.372, 0.968, 868, 231), (-1.474, 0.898, 903, 254), (-0.117, 1.592, 392, 57), (0.125, 1.461, 311, 105), (0.293, 1.269, 252, 176), (0.45, 1.077, 283, 160), (0.572, 0.914, 253, 212), (0.686, 0.787, 217, 252), (-0.165, 1.426, 418, 100), (-0.506, 1.437, 541, 87), (-0.285, 1.241, 480, 140), (-0.602, 1.296, 595, 117), (-0.903, 1.274, 715, 130), (-0.754, 1.117, 673, 180), (0.227, 1.285, 283, 157), (-0.023, 1.296, 365, 143), (0.206, 1.154, 307, 197), (-1.9, 0.979, 1033, 223), (-1.601, 0.75, 973, 282), (-2.096, 0.979, 1103, 207), (-1.801, 0.755, 1007, 293), (0.326, 0.39, 320, 400), (0.166, 0.39, 380, 403), (0.374, 0.183, 313, 467), (0.262, 0.205, 363, 467), (0.441, 0.019, 291, 532), (0.302, -0.013, 363, 532), (0.413, 0.576, 293, 353), (0.201, 0.576, 373, 353), (-0.263, 0.434, 550, 397), (-0.42, 0.51, 610, 373), (-0.364, 0.205, 590, 460), (-0.486, 0.248, 640, 453), (-0.263, 0.026, 567, 532), (-0.453, -0.013, 648, 530), (-0.181, 0.619, 527, 353), (0.031, 0.837, 400, 267), (-0.296, 0.837, 527, 267)]
+KLEID = dict(pic='stego-seite.jpg', legs=[(222,390,388,552),(470,390,655,552),(120,120,310,300)], ground=535)
+import blattkleid; WARP = blattkleid.bend(NAME, (), ([-2,-1,-.4,0,.3,.6,.9,1.3],[1,1,1.05,1.05,1.05,1.05,1,1])); _K = []
+def kleid():
+    if not _K: _K.append(blattkleid.Kleid(NAME, KLEID['pic'], 'stego-haut.jpg', (4,4,86,166), .26, plain, EYE))
+    return _K[0]
+paint = lambda P, N, rnd: kleid().paint(P, N, rnd)
+relief = lambda P, N: kleid().relief(P, N)
+# ---- end of sheet ----
 GAP = ([.98,1.05,1.12,1.18,1.235], [.487,.478,.464,.449,.434])
 def mouth(P, N): x, y, z = mirror(P).T; return ss(1.03, 1.05, z)*(1-ss(1.228, 1.238, z))*(1-ss(.005, .010, np.abs(y-np.interp(z, *GAP))))*ss(.3, .7, np.abs(N[:, 1]))*ss(.002, .008, np.interp(z, [1.05,1.23], [.040,.016])-x)
 B = {}

@@ -1,5 +1,5 @@
 "use strict";
-const test = require("node:test"), assert = require("node:assert"), { WebSocket } = require("ws"), { createServer } = require("./index.js");
+const test = require("node:test"), assert = require("node:assert"), { WebSocket } = require("ws"), { createServer, subnet } = require("./index.js");
 let srv, port;
 test.before(async () => { srv = createServer({ hostSilentMs: 600, env: { MAX_PLAYERS: "2", MAX_ROOMS: "2" } }); await new Promise(r => srv.listen(0, r)); port = srv.address().port; });
 test.after(() => srv.stop());
@@ -48,4 +48,16 @@ test("a returning player takes over the old seat, even in a full room", async ()
 test("a silent host is replaced", async () => {
   const a = await open({}), ha = await a.next("hello"), b = await open({ code: ha[3] }), hb = await b.next("hello"); a.say([0, "s", 0, []]); await b.next("s");
   const t = setInterval(() => b.say([0, "p", 1]), 50); assert.equal((await b.next("host"))[2], hb[2]); clearInterval(t); a.close(); b.close();
+});
+test("a reserved number cannot be claimed, and nobody haunts the room", async () => {
+  const a = await open({ code: "YYYYY", again: 1, key: "x", pid: 1 }); await a.next("hello"); const b = await open({ code: "YYYYY" }), hb = await b.next("hello"); b.close(); await a.next("out");
+  const evil = await open({ code: "YYYYY", again: 1, pid: hb[2] }), he = await evil.next("hello"); assert.notEqual(he[2], hb[2]); a.close(); evil.close();
+});
+test("IPv6 counts per network", () => {
+  assert.equal(subnet("2001:db8:0:1:aaaa::1"), subnet("2001:db8::1:0:0:0:5")); assert.notEqual(subnet("2001:db8:0:1::1"), subnet("2001:db8:0:2::1"));
+  assert.equal(subnet("::ffff:1.2.3.4"), "1.2.3.4"); assert.equal(subnet("1.2.3.4"), "1.2.3.4"); assert.equal(subnet("?"), "?");
+});
+test("guessing room codes is stopped", async () => {   // last: this address is blocked for a minute afterwards
+  let stopped = 0; for (let i = 0; i < 25 && !stopped; i++) { try { const w = await open({ code: "QQQQ" + "ABCDEFGHJKLMNPQRSTUVWXYZ2"[i] }); await w.next("err"); w.close(); } catch (e) { assert.match(e.message, /429/); stopped = i; } }
+  assert.ok(stopped > 10);
 });

@@ -1,16 +1,15 @@
-# Fototexturen
+# Texturen und Bilder
 
-Quelle: [Poly Haven](https://polyhaven.com), Lizenz [CC0](https://polyhaven.com/license). Helligkeit und Farbton angepasst, auf 1K als WebP gepackt.
+Böden, Fels, Rinde, Mauern, Laub, Tierhäute, Menübilder und Symbole stammen aus eigenen Artworks, die mit ChatGPT erzeugt wurden. Gebaut mit den Skripten in `tools/texturen`, `tools/dinos` und `tools/raptor`. Die `-klein`-Dateien enthalten dieselben Bilder kleiner für Handys.
 
-| Material | Original |
+# Spielerfiguren
+
+`mensch.js`, `mensch2.js` bis `mensch7.js` (Mann) und `frau.js`, `frau2.js` bis `frau7.js` (Frau) bauen auf den Grunddaten von MakeHuman auf, Lizenz CC0 (Data Collection AB, Joel Palmius, Jonas Hauquier und die Gemeinschaft von MakeHuman). Bezogen aus den Paketen `anny` 0.6.2 (PyPI) und `ara3d-data` 1.4.0 (npm).
+
+| Teil | Verwendet |
 |---|---|
-| grass | [leafy_grass](https://polyhaven.com/a/leafy_grass) |
-| litter | [forest_leaves_03](https://polyhaven.com/a/forest_leaves_03) |
-| shore | [forest_ground_04](https://polyhaven.com/a/forest_ground_04) |
-| cliff | [aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
-| rock | [mossy_rock](https://polyhaven.com/a/mossy_rock) |
-| bark | [bark_willow_02](https://polyhaven.com/a/bark_willow_02) |
-| palm | [palm_tree_bark](https://polyhaven.com/a/palm_tree_bark) |
-| ruin | [broken_wall](https://polyhaven.com/a/broken_wall) |
+| Körper | Grundkörper und Formen, skin_middleage_caucasian_male, skin_young_caucasian_female, eyes_low-poly, eyebrow003, eyebrow010 |
+| Kleidung | casualsuit03, casualsuit04, shoes01, fedora01 |
+| Haar | hair_short02, hair_short04, rehmanpolanski_hair_bun_brown (RehmanPolanski), hair_braid01, hair_ponytail01 |
 
-`textures-klein.js` enthält dieselben Bilder in halber Größe für Handys.
+Ausrüstung, Farben, Skelett und Bewegungen sind eigen.

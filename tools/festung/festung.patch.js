@@ -7,8 +7,10 @@ rep('  } else if (id == 7) { metal = 1.0; base *= 0.70 + 0.36 * g1;', `  } else 
     float bark = smoothstep(0.34, 0.60, gn(vec3(q.x * 2.3 + 7.0, q.y * 1.4, q.z * 2.3)) * 0.7 + gr * 0.35) * (1.0 - up);
     base *= 0.50 + 0.60 * gr + 0.35 * fi; base = mix(base, vec3(dot(base, vec3(0.36))) * vec3(1.12, 1.0, 0.86), 0.35 * (1.0 - bark)); base = mix(base, base * vec3(0.52, 0.46, 0.42), bark * 0.75);
     float kn = smoothstep(0.86, 0.93, gn(vec3(q.x * 5.0, q.y * 4.0, q.z * 5.0))); base = mix(base, base * 0.4, kn); base = mix(base, base * 1.5, smoothstep(0.5, 0.9, edge) * 0.35 * g2);
-    float mo = smoothstep(0.62, 0.86, g1 * 0.6 + (1.0 - ao) * 0.35 + (g2 - 0.5) * 0.3) * smoothstep(1.3, 0.0, vLoc.y); base = mix(base, vec3(0.060, 0.080, 0.028) * (0.6 + 0.8 * g2), mo * 0.6);
-    rough = 0.88; h = (gr * 0.0040 + fi * 0.0022) * (0.45 + bark);
+    float mo = smoothstep(0.62, 0.86, g1 * 0.6 + (1.0 - ao) * 0.35 + (g2 - 0.5) * 0.3) * smoothstep(1.3, 0.0, vLoc.y); float bk = (1.0 - up) * (1.0 - smoothstep(0.34, 0.40, vCol.r)), fu = 1.0 - smoothstep(0.04, 0.26, abs(gn(vec3(q.x * 25.0 + wv, q.y * 2.3, q.z * 25.0 + wv)) - 0.5) * 2.0), pl = gn(vec3(q.x * 13.0, floor(q.y * 7.0 + 3.0 * gn(q * 9.0)), q.z * 13.0)); base *= mix(1.0, (0.40 + 0.34 * pl) * (1.0 - 0.72 * fu), bk);   // furrowed bark in plates
+    float mb = smoothstep(0.50, 0.66, gn(q * vec3(3.1, 1.5, 3.1) + 21.0) * 0.62 + g2 * 0.30 + 0.20 * smoothstep(1.5, 0.0, vLoc.y)) * smoothstep(2.5, 0.2, vLoc.y) * (1.0 - up) * bark; mo = max(mo * 0.75, mb); base = mix(base, vec3(0.105, 0.135, 0.022) * (0.45 + 1.0 * g2), mo * 0.85);
+    float inner = smoothstep(0.66, 0.76, gn(vec3(q.x * 6.0 + 3.0, q.y * 1.7, q.z * 6.0))) * bark * (1.0 - mo); base = mix(base, vec3(0.30, 0.120, 0.055) * (0.55 + 0.7 * gr), inner * 0.7); float li = smoothstep(0.72, 0.80, gn(q * 7.3 + 40.0) * 0.72 + g3 * 0.30) * bark * (1.0 - mo); base = mix(base, vec3(0.22, 0.25, 0.18) * (0.5 + 0.8 * g3), li * 0.6);   // sheet F02: moss from below, bare red bark, lichen
+    rough = 0.88; h = (gr * 0.0040 + fi * 0.0022) * (0.45 + bark) + (1.0 - fu) * 0.0050 * bk;
   } else if (id == 7) { metal = 1.0; base *= 0.70 + 0.36 * g1;`);
 
 // ---- mission

@@ -1,20 +1,22 @@
 // ---- Fortress parts: models. One cell is FG wide, one storey FH high. y = 0 is the floor the part stands on, +z faces outwards.
 // name = "F" + type + tier + damage (0 whole, 1 battered, 2 about to fall) + top (1 = nothing above) + variant + storey (1 = stands on another part). Material 25 is a round trunk, grain along y
 const FG = 2.5, FH = 2.6, FSKIRT = 1.4;
-const FC = { log: [0.27,0.165,0.085], cut: [0.40,0.27,0.145], old: [0.20,0.135,0.080], rope: [0.36,0.28,0.16], iron: [0.085,0.080,0.078], plate: [0.160,0.176,0.176], sheet: [0.20,0.206,0.212], mortar: [0.235,0.222,0.19], broken: [0.115,0.092,0.066], rust: [0.150,0.062,0.026] };
+const FC = { log: [0.290,0.185,0.105], cut: [0.47,0.315,0.165], old: [0.20,0.135,0.080], rope: [0.36,0.28,0.16], iron: [0.085,0.080,0.078], plate: [0.160,0.176,0.176], sheet: [0.20,0.206,0.212], mortar: [0.235,0.222,0.19], broken: [0.115,0.092,0.066], rust: [0.150,0.062,0.026] };
 function fortBuild(K, name) {
   const T = name.charCodeAt(1) - 65, tier = +name[2], dmg = +name[3], top = +name[4], va = +name[5], up = name[6] === "1", ends = +name[7] || 0, FOOT = up ? 0 : -FSKIRT, M = GM, { box, at, pipe, bolt, lathe, cyl, poly } = K;
   let seed = 17 + T * 131 + tier * 37 + va * 911; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, J = (a, b) => a + (b - a) * R(), tone = (c, a, b) => { const k = J(a, b); return c.map(v => v * k); };
   // a trunk standing at x, z from y0 to y1. end: 0 sawn, 1 pointed, 2 broken off
   const trunk = (x, z, y0, y1, r, end, lean) => at([x, y0, z], [lean ? lean[0] : 0, R() * 360, lean ? lean[1] : 0], () => {
     const h = y1 - y0, c = tone(FC.log, 0.78, 1.18), e = FC.cut, a = J(0.95, 1.05), b = J(0.90, 1.04);
-    if (end === 1) lathe([[r*a,0,c,25],[r,h*0.35,c,25],[r*b,h-0.34,c,25],[r*0.90,h-0.30,e,25],[r*0.50,h-0.13,e,25],[r*0.10,h,e,25],[0,h+0.004,e,25]], 11, c, 25);
+    if (end === 1) lathe([[r*a,0,c,25],[r,h*0.35,c,25],[r*b,h-0.42,c,25],[r*0.99,h-0.39,c,25],[0,h-0.39,c,25]], 13, c, 25), lathe([[r*0.97,h-0.41,e,25],[r*0.93,h-0.37,e,25],[r*0.50,h-0.17,e,25],[r*0.05,h,e,25],[0,h+0.004,e,25]], 8, e, 25);
     else if (end === 0) lathe([[r*a,0,c,25],[r,h*0.4,c,25],[r*b,h-0.012,c,25],[r*b*0.93,h,e,M.WOOD],[0,h,e,M.WOOD]], 11, c, 25);
     else { lathe([[r*a,0,c,25],[r,h*0.5,c,25],[r*b,h,c,25],[r*0.55,h-0.03,e,25],[0,h-0.05,e,25]], 11, c, 25); for (let i = 0; i < 6; i++) { const q = i / 6 * 6.28 + R(), d = r * J(0.35, 0.82), l = J(0.10, 0.34); at([Math.cos(q)*d, h-0.04, Math.sin(q)*d], [J(-16,16), 0, J(-16,16)], () => lathe([[r*0.24,0],[r*0.17,l*0.5],[0.004,l]], 5, e, 25)); } }
   });
   // a pole lying along x at y, z
   const pole = (x0, x1, y, z, r, col) => { pipe([[x0,y,z],[(x0+x1)/2,y+J(-0.012,0.012),z],[x1,y,z]], r, 10, tone(col || FC.log, 0.85, 1.15), M.WOOD, 2); };
-  const lash = (x, y, z, r, d) => { for (let i = 0; i < (K.fine ? 3 : 1); i++) { const o = (i - 1) * 0.026; pipe([[x-r+o,y-r*1.1,z+d],[x+o,y,z+d+0.014],[x+r+o,y+r*1.1,z+d]], 0.012, 6, FC.rope, M.CLOTH, 2); pipe([[x+r+o,y-r*1.1,z+d],[x+o,y,z+d+0.020],[x-r+o,y+r*1.1,z+d]], 0.012, 6, FC.rope, M.CLOTH, 2); } };
+  // the same with its bark on, sawn ends (sheet F02)
+  const beam = (x0, x1, y, z, r) => { pipe([[x0,y,z],[(x0+x1)/2,y+J(-0.012,0.012),z],[x1,y,z]], r, 12, tone(FC.log, 0.85, 1.1), 26, 2); for (const x of [x0, x1]) pipe([[x - 0.003,y,z],[x + 0.003,y,z]], r * 0.93, 12, FC.cut, 26, 1); };
+  const lash = (x, y, z, r, d) => { for (let i = 0; i < (K.fine ? 3 : 1); i++) { const o = (i - 1) * 0.030; pipe([[x-r+o,y-r*1.1,z+d],[x+o,y,z+d+0.014],[x+r+o,y+r*1.1,z+d]], 0.016, 6, FC.rope, M.CLOTH, 2); pipe([[x+r+o,y-r*1.1,z+d],[x+o,y,z+d+0.020],[x-r+o,y+r*1.1,z+d]], 0.016, 6, FC.rope, M.CLOTH, 2); } };
   // courses of dressed stones between x0 and x1 on a core of mortar. hole = [x0, x1, y0, y1] stays open; gone(x, y) = stone broken out; cut(x, y) = nothing there; bond: every second course reaches into the neighbour
   const masonry = (x0, x1, y0, y1, d, o = {}) => {
     const { hole, gone, cut, bond } = o, rows = Math.max(1, Math.round((y1 - y0) / 0.325)), h = (y1 - y0) / rows;
@@ -39,13 +41,12 @@ function fortBuild(K, name) {
     const slot = T === 1;
     if (tier === 0) {
       const n = 10, lost = dmg === 2 ? [2 + va, 3 + va, 7] : dmg === 1 ? [6 + va] : [], bent = dmg === 2 ? 5 : dmg === 1 ? 2 : -1;
-      for (let i = 0; i < n; i++) { const x = -1.125 + i * 0.25, r = J(0.122, 0.134), pt = top && !lost.includes(i), tip = FH + (pt ? J(0.20, 0.46) : 0), lean = i === bent ? [J(-3,3), J(-3,3)] : [J(-0.5,0.5), J(-0.5,0.5)], z = J(-0.02, 0.02);
+      for (let i = 0; i < n; i++) { const x = -1.125 + i * 0.25, r = J(0.130, 0.143), pt = top && !lost.includes(i), tip = FH + (pt ? J(0.30, 0.44) : 0), lean = i === bent ? [J(-3,3), J(-3,3)] : [J(-0.5,0.5), J(-0.5,0.5)], z = J(-0.02, 0.02);
         if (slot && i > 2 && i < 7) { trunk(x, z, FOOT, 1.33, r, 0); if (!lost.includes(i)) trunk(x, z, 1.92, tip, r, pt ? 1 : 0); }
         else if (lost.includes(i)) trunk(x, z, FOOT, J(0.35, 1.25), r, 2, lean); else trunk(x, z, FOOT, tip, r, pt ? 1 : 0, lean); }
       if (up) for (const z of [-0.17, 0.17]) { pole(-1.25, 1.25, 0.07, z, 0.070); for (const x of [-0.875, 0.125, 0.875]) lash(x, 0.07, z, 0.062, z > 0 ? 0.075 : -0.095); }
-      for (const y of slot ? [0.62, 1.27, 1.98] : [0.62, 1.86]) { pole(-1.25, 1.25, y, -0.17, 0.062); for (let i = 1; i < n; i += 3) if (!lost.includes(i)) lash(-1.125 + i * 0.25, y, -0.17, 0.062, -0.075); }
+      for (const y of slot ? [0.62, 1.27, 1.98] : [0.62, 1.86]) { beam(-1.25, 1.25, y, -0.205, 0.100); for (let i = va ? 0 : 1; i < n; i += 2) if (!lost.includes(i)) lash(-1.125 + i * 0.25, y, -0.205, 0.104, -0.114); }
       if (slot) { box(0, 1.35, 0.01, 0.53, 0.028, 0.17, 0.010, FC.cut, M.WOOD); box(0, 1.90, 0.01, 0.53, 0.028, 0.17, 0.010, FC.cut, M.WOOD); }
-      at([0,0,-0.17], [0,0,va ? 27 : -27], () => { if (!slot && dmg < 2) pole(-1.28, 1.28, 1.20 * Math.cos(0.47), -0.035, 0.045, FC.old); });
       if (dmg) for (let i = 0; i < 4 * dmg; i++) { const y = J(0.5, 1.9), x = J(-1, 1); for (let k = 0; k < 3; k++) at([x + k*0.055, y, 0.128], [0,0,J(12,24)], () => box(0, 0, 0, 0.007, J(0.10, 0.2), 0.006, 0.002, FC.cut, M.WOOD)); }   // claw marks
     } else if (tier === 1) {
       const hole = slot ? [-0.42, 0.42, 1.30, 1.94] : null, gone = dmg ? holes(dmg * 2) : null;
@@ -66,14 +67,14 @@ function fortBuild(K, name) {
       if (top) for (let i = 0; i < 7; i++) at([-1.08 + i*0.36, FH, 0], [i & 1 ? 16 : -4, 0, 0], () => lathe([[0.030,0],[0.026,0.18],[0.003,0.44]], 7, GC.steel, M.STEEL));
     }
   } else if (T === 2) {   // gate frame; the two leaves are drawn on their hinges
-    if (tier === 0) { for (const s of [-1, 1]) { trunk(s*1.10, 0, FOOT, FH + (top ? 0.34 : 0), 0.150, top ? 1 : 0); lash(s*1.10, 2.42, 0, 0.13, 0.155); lash(s*1.10, 2.42, 0, 0.13, -0.17); } pole(-1.25, 1.25, 2.42, 0.13, 0.085); pole(-1.25, 1.25, 2.42, -0.13, 0.085); box(0, 2.53, 0, 1.0, 0.05, 0.10, 0.01, FC.cut, M.WOOD); }
+    if (tier === 0) { for (const s of [-1, 1]) { trunk(s*1.10, 0, FOOT, FH + (top ? 0.34 : 0), 0.150, top ? 1 : 0); lash(s*1.10, 2.42, 0, 0.13, 0.155); lash(s*1.10, 2.42, 0, 0.13, -0.17); } beam(-1.25, 1.25, 2.42, 0.13, 0.095); beam(-1.25, 1.25, 2.42, -0.13, 0.095); box(0, 2.53, 0, 1.0, 0.05, 0.10, 0.01, FC.cut, M.WOOD); }
     else if (tier === 1) { const gone = dmg === 2 ? holes(1) : null; for (const s of [-1, 1]) { masonry(s > 0 ? 0.95 : -1.25, s > 0 ? 1.25 : -0.95, FOOT, 2.28, 0.24, { gone }); } if (dmg) rubble(dmg * 4); box(0, 2.44, 0, 1.25, 0.155, 0.235, 0.030, GC.stone, M.STONE); if (top) for (const x of [-0.9, 0, 0.9]) box(x, FH + 0.17, 0, 0.24, 0.17, 0.20, 0.030, GC.stone, M.STONE); }
     else { for (const s of [-1, 1]) { box(s*1.10, (FH+FOOT)/2, 0, 0.15, (FH-FOOT)/2, 0.15, 0.014, GC.dark, M.DARK); box(s*1.10, 1.1, 0.155, 0.10, 0.55, 0.008, 0.003, GC.yellow, M.HAZARD); box(s*1.10, 1.1, -0.155, 0.10, 0.55, 0.008, 0.003, GC.yellow, M.HAZARD); at([s*1.10, FH, 0], [0,0,0], () => lathe([[0.075,0],[0.075,0.03],[0.05,0.06],[0.05,0.13],[0,0.15]], 14, GC.amber, M.LAMP)); } box(0, 2.45, 0, 1.25, 0.14, 0.17, 0.014, FC.sheet, M.DARK); }
     if (!up) { if (tier) masonry(-0.95, 0.95, -FSKIRT, -0.07, 0.22); else for (let i = 0; i < 6; i++) pole(-1.1, 1.1, -0.17 - i * 0.235, J(-0.02, 0.02), 0.120); }   // closes the gap where the ground falls away
     box(0, -0.02, 0, 0.95, 0.05, 0.22, 0.012, tier ? GC.stone : FC.old, tier ? M.STONE : M.WOOD);
   } else if (T === 8) {   // one leaf: hinge at x = 0, reaches to x = 0.93; variant 1 is the mirrored one. Ledges and brace are inside (-z), outside smooth boards with straps
     const m = va ? -1 : 1, X = x => x * m; at([0, 0, 0], [dmg === 2 ? 1.5 : 0, 0, dmg === 2 ? -3.2 * m : dmg ? -1.0 * m : 0], () => {
-      if (tier < 2) { for (let i = 0; i < 5; i++) if (!(dmg === 2 && i === 2)) { const c = tone(FC.cut, 0.6, 0.9), low = dmg && i === 3 ? 0.10 : 0; box(X(0.105 + i*0.183), 1.14 - low, 0, 0.088, 1.10 - low, 0.036, 0.010, c, 25); }
+      if (tier < 2) { for (let i = 0; i < 5; i++) if (!(dmg === 2 && i === 2)) { const c = tone(FC.cut, 0.6, 0.9), low = dmg && i === 3 ? 0.10 : 0; box(X(0.105 + i*0.183), 1.14 - low, 0, 0.088, 1.10 - low, 0.036, 0.010, c, 27); }
         for (const y of [0.36, 1.90]) { pole(X(0.02), X(0.92), y, -0.075, 0.045); box(X(0.42), y, 0.043, 0.42, tier ? 0.050 : 0.032, 0.008, 0.004, FC.iron, M.DARK); for (let i = 0; i < 5; i++) if (!(dmg === 2 && i === 2)) bolt(X(0.105 + i*0.183), y, 0.052, [0,0,1], 0.018, FC.iron, M.DARK); pipe([[X(-0.01),y-0.07,0.02],[X(-0.01),y+0.07,0.02]], 0.022, 8, FC.iron, M.DARK, 1); }
         const L = Math.hypot(0.84, 1.54), a = Math.atan2(1.54, 0.84) * 57.3; at([X(0.47),1.13,-0.062], [0,0,a * m], () => box(0, 0, 0, L/2 - 0.03, 0.060, 0.024, 0.008, FC.cut.map(v => v*0.8), M.WOOD)); for (const z of [-1, 1]) pipe([[X(0.82),1.19,z*0.05],[X(0.82),1.17,z*0.10],[X(0.82),1.07,z*0.10],[X(0.82),1.05,z*0.05]], 0.011, 8, FC.iron, M.DARK, 4);
         if (dmg) for (let i = 0; i < 3 * dmg; i++) { const y = J(0.5, 1.8), x = J(0.15, 0.7); for (let k = 0; k < 3; k++) at([X(x + k*0.055), y, 0.038], [0,0,J(12,24)], () => box(0, 0, 0, 0.007, J(0.10, 0.2), 0.004, 0.002, FC.cut.map(v => v*1.3), M.WOOD)); }
@@ -91,7 +92,7 @@ function fortBuild(K, name) {
     const n = 9, c = tier === 1 ? GC.stone : FC.cut;
     if (tier === 1) { for (let i = 0; i < n; i++) { const h = (i + 1) / n * FH; for (let k = 0; k < 3; k++) if (!(dmg === 2 && i === 5 && k === va)) box(-0.8 + k*0.8, h - 0.085, -1.25 + (i + 0.5) * FG / n, 0.392, 0.082, FG / n / 2 + 0.012, 0.018, tone(c, 0.8, 1.1), M.STONE); box(0, h - 0.215, -1.25 + (i + 0.10) * FG / n, 1.18, 0.085, 0.045, 0.012, tone(c, 0.62, 0.72), M.STONE); }
       for (const s of [-1, 1]) at([s*1.07,0,0], [0,90,0], () => masonry(-1.25, 1.25, FOOT, FH - 0.17, 0.13, { cut: (x, y) => y > 0 && y + 0.10 > (1.25 - x) / FG * FH + 0.12 })); at([0,0,1.10], [0,0,0], () => masonry(-1.0, 1.0, FOOT, FH - 0.17, 0.12)); if (dmg) rubble(dmg * 6); }
-    else { const L = Math.hypot(FG, FH), a = Math.atan2(FH, FG) * 57.2958, st = tier === 2; for (const s of [-1, 1]) at([s*1.12, FH/2 - 0.15, 0], [-a, 0, 0], () => box(0, 0, 0, 0.045, 0.125, L/2 + 0.02, 0.012, st ? FC.sheet : FC.cut.map(v => v*0.6), st ? M.DARK : 25)); for (let i = 0; i < n; i++) if (!(dmg === 2 && i === 4 + va)) box(0, (i + 1) / n * FH - 0.026, -1.25 + (i + 0.5) * FG / n, 1.12, 0.026, FG / n / 2 + 0.03, 0.009, st ? FC.plate.map(v => v*0.85) : tone(FC.cut, 0.55,0.9), st ? M.DARK : M.WOOD);
+    else { const L = Math.hypot(FG, FH), a = Math.atan2(FH, FG) * 57.2958, st = tier === 2; for (const s of [-1, 1]) at([s*1.12, FH/2 - 0.15, 0], [-a, 0, 0], () => box(0, 0, 0, 0.045, 0.125, L/2 + 0.02, 0.012, st ? FC.sheet : FC.cut.map(v => v*0.6), st ? M.DARK : M.WOOD)); for (let i = 0; i < n; i++) if (!(dmg === 2 && i === 4 + va)) box(0, (i + 1) / n * FH - 0.026, -1.25 + (i + 0.5) * FG / n, 1.12, 0.026, FG / n / 2 + 0.03, 0.009, st ? FC.plate.map(v => v*0.85) : tone(FC.cut, 0.55,0.9), st ? M.DARK : M.WOOD);
       for (const s of [-1, 1]) { if (st) { box(s*1.10, (FH-0.2+FOOT)/2, 1.12, 0.06, (FH-0.2-FOOT)/2, 0.06, 0.010, GC.dark, M.DARK); box(s*1.10, up ? 0.57 : 0.15, -0.1, 0.05, up ? 0.57 : 1.0, 0.05, 0.010, GC.dark, M.DARK); } else { trunk(s*1.08, 1.10, FOOT, FH - 0.2, 0.095, 0); trunk(s*1.08, -0.05, FOOT, 1.12, 0.085, 0); } } if (!st) { pole(-1.2, 1.2, 1.1, 1.10, 0.06); at([0,1.15,1.16], [0,0,42], () => pole(-1.3, 1.3, 0, 0, 0.045, FC.old)); } else at([0,1.15,1.12], [0,0,44], () => box(0, 0, 0, 1.45, 0.035, 0.012, 0.004, GC.dark, M.DARK)); }
   } else if (T === 5) {   // spikes: crossed stakes on three beams
     const st = tier === 1; for (let r = 0; r < 3; r++) { const z = -0.80 + r*0.80; pole(-1.2, 1.2, 0.20, z, 0.075, FC.old); for (let i = 0; i < 6; i++) { if (dmg && (i + r * 2) % (4 - dmg) === 0) { trunk(-1.0 + i*0.40, z, -0.3, J(0.25,0.45), 0.045, 2); continue; } const s = (i + r) & 1 ? 1 : -1; at([-1.0 + i*0.40, 0.18, z], [s*J(28,42), 0, J(-14,14)], () => { if (st) { lathe([[0.034,-0.45],[0.034,0.35],[0.050,0.37],[0.050,0.42],[0.030,0.44],[0.024,0.62],[0.002,1.02]], 9, GC.steel, M.STEEL); } else lathe([[0.044,-0.45,FC.log,25],[0.050,0.55,FC.log,25],[0.044,0.60,FC.cut,25],[0.003,0.98,FC.cut,25]], 8, FC.log, 25); }); if (i & 1) lash(-1.0 + i*0.40, 0.20, z, 0.05, 0.07); } }

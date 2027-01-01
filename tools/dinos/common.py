@@ -49,7 +49,20 @@ def gait(R, L, loc, t, stride, duty, lift, ph, stiff=1):
 def fold(R, a):
     for s in ('.L', '.R'): R['up_h'+s] = dict(x=-a*.8); R['low_h'+s] = dict(x=a*1.7); R['foot_h'+s] = dict(x=-a*.4); R['up_f'+s] = dict(x=a*.9); R['low_f'+s] = dict(x=-a*1.8); R['foot_f'+s] = dict(x=a*1.3)
 def quat(a):
+    if len(a) == 1 and 'q' in a: return np.array(a['q'], float)
     m = lambda p, q: np.array([p[3]*q[0]+p[0]*q[3]+p[1]*q[2]-p[2]*q[1], p[3]*q[1]-p[0]*q[2]+p[1]*q[3]+p[2]*q[0], p[3]*q[2]+p[0]*q[1]-p[1]*q[0]+p[2]*q[3], p[3]*q[3]-p[0]*q[0]-p[1]*q[1]-p[2]*q[2]]); q = np.array([0, 0, 0, 1.])
     for i, k in ((2, 'z'), (1, 'y'), (0, 'x')):
         if k in a: r = np.zeros(4); r[i] = sin(a[k]/2); r[3] = cos(a[k]/2); q = m(r, q)
     return q
+class Warp:
+    """Last step of the form: bends the finished animal into the outline of its sheet. pairs: (z, y -> z, y) in the side view,
+    wide: table z -> factor for the width. Used by build.py on vertices, joints and normals, so skin and weights stay as they are."""
+    def __init__(s, pairs, wide=((-3, 3), (1, 1)), high=None, step=.03):
+        from scipy.interpolate import RBFInterpolator; from scipy.ndimage import spline_filter
+        K = np.array(pairs, float); s.lo = np.array([-3.2, -.4]); s.h = step; n = np.array([int(5.6/step), int(2.9/step)]); g = np.stack(np.meshgrid(*[s.lo[i]+np.arange(n[i])*step for i in (0, 1)], indexing='ij'), -1).reshape(-1, 2)
+        d = RBFInterpolator(K[:, :2], K[:, 2:]-K[:, :2], smoothing=2e-4, kernel='linear')(g).reshape(*n, 2); from scipy.ndimage import gaussian_filter; d = np.stack([gaussian_filter(d[..., i], 1.3) for i in (0, 1)], -1); s.d = [spline_filter(d[..., i], 3) for i in (0, 1)]; s.wide = wide
+    def __call__(s, P):
+        from scipy.ndimage import map_coordinates; P = np.asarray(P, float); x, y, z = P.T; q = [(z-s.lo[0])/s.h, (y-s.lo[1])/s.h]; dz, dy = (map_coordinates(e, q, order=3, prefilter=False, mode='nearest') for e in s.d)
+        zs, k = s.wide; return np.stack([x*np.interp(z, zs, k), y+dy, z+dz], 1)
+    def normals(s, P, N, e=.004):
+        a, b, c = ((s(P+e*v)-s(P-e*v))/(2*e) for v in np.eye(3)); M = np.stack([np.cross(b, c), np.cross(c, a), np.cross(a, b)], 2); n = np.einsum('nij,nj->ni', M, N); return n/np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]

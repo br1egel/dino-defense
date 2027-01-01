@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Richtet TUROKRIEGER auf dem Steam Deck ein (im Desktopmodus starten).
-#   bash einrichten.sh                      nimmt turokkrieger.html aus demselben Ordner
+#   bash einrichten.sh                      nimmt turokkrieger.html aus demselben Ordner oder setzt es aus den Teilen zusammen
 #   bash einrichten.sh https://mein-server  öffnet stattdessen den eigenen Spielserver (für den Mehrspieler)
 set -euo pipefail
 APP=com.google.Chrome
@@ -14,8 +14,30 @@ if [ -n "$ADRESSE" ]; then
   [[ "$ADRESSE" =~ ^https?://[A-Za-z0-9._:/-]+$ ]] || { echo "Das ist keine gültige Adresse: $ADRESSE"; exit 1; }
   SEITE="${ADRESSE%/}/?deck=1"
 else
-  [ -f "$HIER/turokkrieger.html" ] || { echo "turokkrieger.html muss neben diesem Skript liegen."; exit 1; }
-  [ "$HIER" = "$ZIEL" ] || cp "$HIER/turokkrieger.html" "$ZIEL/turokkrieger.html"
+  if [ -f "$HIER/teile.txt" ] && ! [ "$HIER/turokkrieger.html" -nt "$HIER/teile.txt" ]; then   # Lieferung in mehreren ZIP-Dateien
+    SUMME=""; FEHLT=0; TEILE=()
+    while read -r PRUEF NAME; do
+      if [ "$NAME" = turokkrieger.html ]; then SUMME="$PRUEF"; continue; fi
+      DATEI="" VORHANDEN=0; NR="${NAME##*teil}"
+      while IFS= read -r KANDIDAT; do   # auch wenn eine ZIP in einem eigenen Ordner daneben entpackt wurde
+        VORHANDEN=1
+        if [ "$(sha256sum < "$KANDIDAT" | cut -d' ' -f1)" = "$PRUEF" ]; then DATEI="$KANDIDAT"; break; fi
+      done < <(ls "$HIER/$NAME" 2>/dev/null || true; find "$HIER/.." -maxdepth 3 -name "$NAME" 2>/dev/null)
+      if [ -n "$DATEI" ]; then TEILE+=("$DATEI"); continue; fi
+      FEHLT=1
+      if [ "$VORHANDEN" = 1 ]; then echo "Teil $NR ist beschädigt oder stammt aus einer anderen Lieferung. Bitte turokkrieger-steamdeck-teil$NR.zip neu laden und entpacken."
+      else echo "Teil $NR fehlt. Bitte turokkrieger-steamdeck-teil$NR.zip laden und in denselben Ordner entpacken."; fi
+    done < "$HIER/teile.txt"
+    [ "$FEHLT" = 0 ] || exit 1
+    echo "Alle ${#TEILE[@]} Teile sind da, das Spiel wird zusammengesetzt ..."
+    cat "${TEILE[@]}" > "$ZIEL/turokkrieger.neu"
+    [ "$(sha256sum < "$ZIEL/turokkrieger.neu" | cut -d' ' -f1)" = "$SUMME" ] || { rm -f "$ZIEL/turokkrieger.neu"; echo "Das Zusammensetzen ist fehlgeschlagen. Ist noch genug Platz frei?"; exit 1; }
+    mv "$ZIEL/turokkrieger.neu" "$ZIEL/turokkrieger.html"
+  elif [ -f "$HIER/turokkrieger.html" ]; then
+    [ "$HIER" = "$ZIEL" ] || cp "$HIER/turokkrieger.html" "$ZIEL/turokkrieger.html"
+  else
+    echo "Es fehlt turokkrieger.html oder teile.txt (aus turokkrieger-steamdeck-teil1.zip) neben diesem Skript."; exit 1
+  fi
   SEITE="file://$ZIEL/turokkrieger.html?deck=1"
 fi
 
@@ -31,7 +53,7 @@ flatpak override --user --filesystem=/run/udev:ro --filesystem="$ZIEL":ro "$APP"
 cat > "$ZIEL/start.sh" <<START
 #!/usr/bin/env bash
 exec flatpak run $APP --user-data-dir="\$HOME/.var/app/$APP/turokkrieger" --kiosk --window-size=1280,800 \\
-  --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required "$SEITE"
+  --no-first-run --no-default-browser-check --lang=de --disable-features=Translate,TranslateUI --autoplay-policy=no-user-gesture-required "$SEITE"
 START
 chmod +x "$ZIEL/start.sh"
 

@@ -159,6 +159,41 @@ def cryo():
     for s in (-1, 1): flat([(0, .0080), (-.0060, 0), (0, -.0080), (.0060, 0)], (s*.0187, y-.045, z), 'left' if s < 0 else 'right', (.72, .66, .85))
 
 
+NDL = (.20, .95, .30)
+
+
+def nadel():
+    T = (0, .020); hull = (.105, .115, .085); group('L_long')
+    lathe([(-.696, .0190), (-.702, .0215), (-.722, .0215), (-.728, .0175), (-.780, .0170), (-.784, .0205), (-.812, .0195), (-.820, .0165), (-.820, .0080), (-.700, .0076)], c=T, n=36, closed=True, mat=BLUED, col=(.045, .047, .050), bevel=.0010, segs=1, cuts=[box((math.cos(a/4*TAU)*.0190, .020+math.sin(a/4*TAU)*.0190, -.798), (.0036, .0036, .010), cut=True) for a in range(4)])
+    for i in range(3): ring(-.736-i*.0140, .0168, .0192, .0030, c=T, n=32, mat=CERAMIC, col=(.30, .29, .26))
+    ring(-.7825, .0170, .0190, .0012, c=T, n=32, mat=GLOW, col=[c*.35 for c in NDL])
+    scope(.098, -.030, .0712, (.040, .043, .040))
+    group('M_big')   # a longer box: the clear part goes on below the old floor plate
+    side([(-.0175, -.149), (-.0885, -.149), (-.0885, -.1560), (-.0175, -.1560)], .0212, mat=BLUED, col=GUN, bevel=.0014, segs=1); side([(-.016, -.2060), (-.090, -.2060), (-.090, -.2190), (-.016, -.2190)], .0225, mat=RUBBER, col=BLK, bevel=.0025, segs=2)
+    for x in (-1, 1): side([(-.019, -.1555), (-.085, -.1555), (-.085, -.2065), (-.019, -.2065)], .0012, x=x*.0180, mat=GLASS, col=(.016, .050, .022), bevel=.0006, segs=1); [side([(z-.0025, -.1555), (z+.0025, -.1555), (z+.0025, -.2065), (z-.0025, -.2065)], .0016, x=x*.0184, mat=BLUED, col=GUN) for z in (-.021, -.083)]
+    box((0, -.181, -.0515), (.0100, .0250, .0290), mat=BLUED, col=BLK)
+    for i in range(5):
+        for x in (-1, 1): cyl((x*.0128, -.1605-i*.0100, -.024), (x*.0128, -.1605-i*.0100, -.079), .0026, .0010, n=8, mat=GLOW, col=[c*.34 for c in NDL])
+    group('A_burst')
+    side([(-.0175, -.1230), (-.0885, -.1230), (-.0885, -.1330), (-.0175, -.1330)], .0200, mat=PAINT, col=RED, bevel=.0012, segs=1)
+    for x in (-1, 1): flat([(0, .0040), (-.0060, 0), (0, -.0040), (.0060, 0)], (x*.0202, -.1280, -.052), 'left' if x < 0 else 'right', (.70, .62, .40))
+
+
+def bohrer():
+    ang = [math.radians(a) for a in (90, 210, 330)]; R = .0480; group('L_long')
+    for b in ang:
+        c = (math.cos(b)*R, math.sin(b)*R); lathe([(-.612, .0300), (-.616, .0372), (-.640, .0372), (-.646, .0318), (-.760, .0318), (-.766, .0350), (-.786, .0350), (-.790, .0330), (-.790, .0268), (-.616, .0268)], c=c, n=40, closed=True, mat=BLUED, col=(.050, .052, .056), bevel=.0010, segs=1); ring(-.700, .0316, .0336, .0070, c=c, n=36, mat=PAINT, col=(.40, .215, .020))
+    V = []
+    for i in range(48): a = i/48*TAU; k = max(math.cos((a-b+math.pi) % TAU-math.pi) for b in ang); r = .066+.020*max(0, k)**2.2; V.append((math.cos(a)*r, math.sin(a)*r))
+    extrude(V, -.748, -.734, mat=PAINT, col=(.40, .215, .020), bevel=.0022, segs=2, cuts=[lathe([(-.80, .0319), (-.70, .0319)], c=(math.cos(b)*R, math.sin(b)*R), n=36, cut=True) for b in ang])
+    for g, col, n in (('S_deep', (.030, .115, .300), 2), ('S_split', RED, 1)):   # coloured bands on the cage tell what is loaded
+        group(g)
+        for b in ang:
+            c = (math.cos(b)*R, math.sin(b)*R)
+            for i in range(n): ring(-.385-i*.022, .0308, .0326, .0062, c=c, n=40, mat=PAINT, col=col)
+        flat([(0, .0110), (-.0095, 0), (0, -.0110), (.0095, 0)], (-.0334, -.022, .010), 'left', col)
+
+
 def bench():
     """table top with mat and tools; the weapon hovers over it. y = 0 is the surface, long side along x"""
     wd = (.105, .058, .030)
@@ -179,7 +214,7 @@ def bench():
     kit.bpy.context.view_layer.update()
 
 
-ORDER = ['shotgun', 'minigun', 'rocket', 'flame', 'tesla', 'railgun', 'grenade', 'cryo', 'bench']
+ORDER = ['shotgun', 'minigun', 'rocket', 'flame', 'tesla', 'railgun', 'grenade', 'cryo', 'nadel', 'bohrer', 'bench']
 if __name__ == '__main__':
     tmp = os.environ.get('W', '/tmp/umbau'); os.makedirs(tmp, exist_ok=True)
     for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else ORDER):

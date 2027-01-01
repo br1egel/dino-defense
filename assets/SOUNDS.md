@@ -21,4 +21,8 @@ Mit [ElevenLabs](https://elevenlabs.io) (Text to Sound Effects) im bezahlten Tar
 
 `sounds-tiere.js` (Parasaurolophus, Stegosaurus, Krokodil, Plesiosaurier) baut `tools/dinos/toene.py` aus berechneten Stimmen. Beim Stegosaurus, Krokodil und Plesiosaurier liegen Klänge aus `sounds.js` (`big`, `rexGrowl`) darunter, dafür gelten dieselben Bedingungen wie oben.
 
+## 4. Klänge der Axt
+
+`sounds-axt.js` baut `tools/schliff/axt.py` vollständig aus berechneten Schwingungen und Rauschen, ohne fremde Aufnahmen.
+
 Ohne `sounds.js` läuft das Spiel mit seinem eingebauten Synthesizer.

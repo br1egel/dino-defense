@@ -34,6 +34,8 @@ vec3 weaponSurface(vec3 N, vec3 V) {
   else if (id == 11) { metal = 1.0; base *= 0.80 + 0.28 * g1; base = mix(base, base * vec3(1.5, 1.0, 0.62), smoothstep(-0.60, -0.84, q.z) * 0.6); rough = 0.36 + 0.16 * g1; }
   else if (id == 12) { float we = sin(p.x * 2600.0) * sin(p.y * 2600.0); base *= 0.85 + 0.2 * g1 + 0.12 * we * fine; rough = 0.92; h = we * 0.000060 * fine; }
   else if (id == 13) { base *= 0.93 + 0.07 * g1; base = mix(base, base * 0.62, scr * 0.5); base = mix(base, vec3(0.16, 0.165, 0.17), smoothstep(0.62, 0.70, edge * (0.30 + 0.75 * g1) + (g2 - 0.5) * 0.4 * edge)); rough = 0.36 + 0.14 * g1; h = g3 * 0.000008; }
+  else if (id == 15) { // painted from a sheet: the texture is the colour, vCol holds metal, roughness and strength of the relief
+    base = bk * bk; float l = dot(bk, vec3(0.35, 0.45, 0.20)); ao = 0.62 + 0.38 * smoothstep(0.06, 0.34, l); cav = 1.0; metal = vCol.r * smoothstep(0.02, 0.10, dot(base, vec3(0.33))); base *= mix(1.0, 1.55, metal) * (0.93 + 0.14 * g2); rough = clamp(vCol.g + 0.16 * (0.5 - l) + 0.08 * g2, 0.08, 0.95); h = l * vCol.b * 0.0011; }
   float dirt = (1.0 - cav) * (0.45 + 0.55 * g1); if (id != 9 && id != 8) { base = mix(base, vec3(0.030, 0.025, 0.018), dirt * 0.62); rough = mix(rough, 0.88, dirt * 0.7); metal *= 1.0 - dirt * 0.7; }
   if (h != 0.0) { vec3 sx = dFdx(vWorld), sy = dFdy(vWorld), c1 = cross(sy, N), c2 = cross(N, sx); float dt = dot(sx, c1); vec3 g = sign(dt) * (dFdx(h) * c1 + dFdy(h) * c2); N = normalize(abs(dt) * N - g); }
   rough = clamp(rough * (1.0 - uWetness * 0.30), 0.05, 0.95);

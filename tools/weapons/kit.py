@@ -4,7 +4,7 @@ from mathutils import Vector, Matrix
 import numpy as np
 
 # material ids, read by the viewmodel shader (aHeat = id / 16)
-BLUED, STEEL, PAINT, POLY, RUBBER, WOOD, BRASS, GLASS, GLOW, DECAL, HOT, CLOTH, CERAMIC, SKIN = range(1, 15)
+BLUED, STEEL, PAINT, POLY, RUBBER, WOOD, BRASS, GLASS, GLOW, DECAL, HOT, CLOTH, CERAMIC, SKIN, SHEET = range(1, 16)
 TAU = math.tau
 
 
@@ -298,8 +298,9 @@ def upgrades(dmg, mag, rof, glow=(.9, .55, .12)):
 
 
 # ---- export -------------------------------------------------------------------------------------
-def export(name, size=1024, samples=10):
-    """one object, unwrapped; bakes occlusion, crevices and edge wear; returns the data for the game"""
+def export(name, size=1024, samples=10, paint=None):
+    """one object, unwrapped; bakes occlusion, crevices and edge wear; returns the data for the game.
+    paint(position, normal, part, rgb) gives the colours of all parts of material SHEET; there the texture holds them in place of the bake"""
     dg = bpy.context.evaluated_depsgraph_get(); obs = []
     far = {}   # moving parts are baked apart, so nothing carries the shadow of a neighbour that leaves
     for i, p in enumerate(W.parts):
@@ -330,6 +331,12 @@ def export(name, size=1024, samples=10):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_denoising = False
     sc.render.bake.margin = 4; bpy.ops.object.bake(type='EMIT')
     px = np.array(img.pixels[:], np.float32).reshape(size, size, 4)[::-1, :, :3]
+    if paint:       # where every texel lies on the model, which way it looks and to which part it belongs
+        at2 = add('ShaderNodeAttribute', attribute_name='pid'); sc.cycles.samples = 1
+        def more(sock): K.new(sock, em.inputs[0]); bpy.ops.object.bake(type='EMIT'); return np.array(img.pixels[:], np.float32).reshape(size, size, 4)[::-1, :, :3].copy()
+        cmb = add('ShaderNodeCombineColor'); K.new(at2.outputs['Fac'], cmb.inputs[0]); sh = lambda o, k: (lambda n: ([K.new(o, n.inputs[0]), setattr(n.inputs[1], 'default_value', (k,)*3)], n.outputs[0])[1])(add('ShaderNodeVectorMath', operation='ADD'))
+        po, no, pi = more(sh(geo.outputs['Position'], 5))-5, more(sh(geo.outputs['Normal'], 5))-5, more(cmb.outputs[0])[..., 0]   # never below nought: light cannot be negative
+        pi = np.round(pi).astype(int); on = np.array([p['mat'] == SHEET for p in W.parts])[pi]; po[..., 0] -= np.array([far[p['group']] for p in W.parts])[pi]; px = px.copy(); px[on] = paint(po[on], no[on], pi[on], px[on])
     from PIL import Image
     import io
     b = io.BytesIO(); Image.fromarray((np.clip(px, 0, 1)*255).astype(np.uint8)).save(b, 'WEBP', quality=82, method=6)

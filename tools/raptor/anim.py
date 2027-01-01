@@ -33,7 +33,7 @@ def run(t, stride=1.10, duty=.27, lift=.44):
     return R, loc
 def idle(t):
     R = {}; w = 2*pi*t; br = sin(2*w); loc = (0, -.012+.006*br, 0); R['hips'] = dict(x=.012*br); legs(R, stance(), loc, .012*br); R['spine2'] = dict(x=-.010*br); R['chest'] = dict(x=-.015*br); look = .35*sin(w)+.10*sin(3*w); neckhead(R, .06*sin(w+1), look, .10*sin(w+.6), -.05*sin(w+1)); R['jaw'] = dict(x=-.17+.035*br); tail(R, w, .07)
-    for n in ('.L', '.R'): R['upperarm'+n] = dict(x=.04*br); R['hand'+n] = dict(x=.12*sin(w+1)); [R.__setitem__(f'finger{i}'+n, dict(x=.15*sin(w*2+i))) for i in (1, 2, 3)]
+    for n in ('.L', '.R'): R['upperarm'+n] = dict(x=-.10+.04*br); R['forearm'+n] = dict(x=.50); R['hand'+n] = dict(x=.25+.12*sin(w+1)); [R.__setitem__(f'finger{i}'+n, dict(x=.15*sin(w*2+i))) for i in (1, 2, 3)]
     R['toe2.L'] = dict(x=-.35*max(0, sin(w*2))**6); return R, loc
 def curve(t, *k):
     for (a, x), (c, y) in zip(k[:-1], k[1:]):

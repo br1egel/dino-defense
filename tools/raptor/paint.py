@@ -4,7 +4,7 @@ from multiprocessing import Pool
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt, zoom
 from PIL import Image
-import skin; from skin import ss, noise, fbm, mirror
+import skin, blatt; from skin import ss, noise, fbm, mirror
 from sculpt import EYE, EYE_R, UP_LIP, LO_LIP
 W = sys.argv[1]; t0 = time.time(); log = lambda *a: print(*a, round(time.time()-t0, 1), flush=True)
 nrm = lambda v: v/np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]
@@ -25,8 +25,8 @@ def work(a):
     x, y, z = a_.T; up = np.interp(z, *np.array(UP_LIP)[:, [2, 1]].T); lo = np.interp(z, *np.array(LO_LIP)[::1][:, [2, 1]].T); wx = np.interp(z, *np.array(UP_LIP)[:, [2, 0]].T); wl = np.interp(z, *np.array(LO_LIP)[:, [2, 0]].T)
     f = np.clip((up-y)/np.maximum(up-lo, .004), 0, 1); mouth = ss(1.165, 1.185, z)*(x < (wx*(1-f)+wl*f)-.0035)*ss(up+.010, up+.0045, y*1.0)*ss(lo-.0115, lo-.006, y)
     mouth = mouth*np.where(y > (up+lo)/2, 1-ss(1.650, 1.662, z), 1-ss(1.612, 1.624, z)); mouth = np.where((y < up-.002) & (y > lo+.002) & (x < (wx*(1-f)+wl*f)-.001) & (z > 1.17) & (z < 1.612), 1, mouth)
-    amp = (.62-.14*ss(1.05, 1.2, z+(y-1.45)*.3))*keep*(1-mouth); T = G*(hp*amp)[:, None]+tilt*(1-mouth*.6)[:, None]; T -= N*(T*N).sum(1)[:, None]; M = nrm(N-T)
-    col = skin.paint(P, N, rnd.astype(float)); col = col*(1-.34*ss(1.10, 1.18, z)*ss(.0, .03, up-y))[:, None]; cav = ss(0, .30, t); lipz = np.maximum(np.exp(-((y-up)/.007)**2)*(x > wx-.006), np.exp(-((y-lo)/.007)**2)*(x > wl-.006))*ss(1.17, 1.2, z)*(z < 1.67); col = col*(1-.62*lipz)[:, None]
+    amp = .22*keep*(1-mouth); T = G*(hp*amp)[:, None]+tilt*(.55*(1-mouth*.6))[:, None]+blatt.relief(P, N)*(1-mouth)[:, None]; T -= N*(T*N).sum(1)[:, None]; M = nrm(N-T)
+    col = blatt.colour(P, N, rnd, skin.paint(P, N, rnd.astype(float))); col = col*(1-.34*ss(1.10, 1.18, z)*ss(.0, .03, up-y))[:, None]; cav = 1-.35*(1-ss(0, .30, t)); lipz = np.maximum(np.exp(-((y-up)/.007)**2)*(x > wx-.006), np.exp(-((y-lo)/.007)**2)*(x > wl-.006))*ss(1.17, 1.2, z)*(z < 1.67); col = col*(1-.35*lipz)[:, None]
     rough = .50+.10*fbm(P*9, 2)+.12*(1-cav)-.06*(rnd-.5)-.16*(eye < EYE_R*1.35); col = col*(.50+.50*cav*keep+.5*(1-keep))[:, None]
     gum = np.array([.250, .062, .055])*(1+.5*fbm(P*60, 2))[:, None]; deep = 1-.45*ss(1.36, 1.17, z); gum = gum*deep[:, None]; col = col+(gum-col)*mouth[:, None]; rough = rough+(.24-rough)*mouth
     return (col*(.30+.70*ao**1.25)[:, None]).astype('f'), M.astype('f'), rough.astype('f')
@@ -41,7 +41,7 @@ def extra(P, N, k):
     pup = 1-ss(.055, .085, np.abs(p)*(1+1.2*(q/.52)**2)+np.maximum(np.abs(q)-.46, 0)); c = iris*(1-pup)[:, None]+.003; c = c*(1-ss(.60, .70, rr)[:, None]*.94); return np.where((k == 3)[:, None], c, col), np.where(k == 3, .06, r)
 if __name__ == '__main__':
     H = np.load(W+'/high.npz'); B = np.load(W+'/bake.npz'); L = np.load(W+'/low.npz'); rng = np.random.default_rng(11)
-    SEED = seeds(H, rng); RND = rng.random(len(SEED)); tree = cKDTree(SEED); log('scales', len(SEED))
+    blatt.sheets(); SEED = seeds(H, rng); RND = rng.random(len(SEED)); tree = cKDTree(SEED); log('scales', len(SEED))
     aL = B['aL'] > .5; n = aL.shape[0]; pL, nL = B['posL'][aL], nrm(B['nrmL'][aL]); pH, nH = B['posH'][aL], nrm(B['nrmH'][aL]); hit = (B['aH'][aL] > .5) & (np.linalg.norm(pH-pL, axis=1) < .02) & ((nH*nL).sum(1) > .1)
     ao = np.clip(zoom(B['ao'].astype('f'), n/B['ao'].shape[0], order=1), 0, 1)[aL]
     # triangle kind per texel: nearest extras vertex decides

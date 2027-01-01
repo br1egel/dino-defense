@@ -1,0 +1,38 @@
+// What the modelled player figure changes in the page (rep) and in page and multiplayer client together (net)
+// ---- code, kind 18 ----
+rep("function stepGame(rawDt) {\n", f('figur.js') + "function stepGame(rawDt) {\n  stepOwn(rawDt);\n");
+rep('const GIANT_FILE = { 8: "trike", 9: "brachio" }', 'const GIANT_FILE = { 8: "trike", 9: "brachio", 18: "mensch" }');
+rep("WILD[kind] ? WILD[kind].props.hipY : 0.82, m =>", "WILD[kind] ? WILD[kind].props.hipY : kind === 18 ? 1 : 0.82, m =>");
+rep("if (kind !== 17) buildHull(m.rig, kind);", "if (kind < 17) buildHull(m.rig, kind);");
+rep("  if (d.kind === 17) return d.own ? d.dp :", "  if (d.kind === 18) return Object.assign(d.dp || (d.dp = { hipX: 0.11, hipY: 0.96, neckY: 1.55, neckZ: 0, rough: 0.7, metal: 0, rim: [0.9,0.9,0.85] }), { tint: manTint(d), mesh: giantMesh[18] });\n  if (d.kind === 17) return d.own ? d.dp :");
+rep("  if (d.kind === 17) return flyPose(d, dt, K); if (d.kind > 13)", "  if (d.kind === 18) return manPose(d, dt, K); if (d.kind === 17) return flyPose(d, dt, K); if (d.kind > 13)");
+rep("const beasts = () => { const a = NET.mounts();", "const beasts = () => { const a = NET.mounts().concat(NET.men());");
+// cloth in the colour of the team: marked by part 5 in the model file
+rep("u[i*2] / 65535, 1 - u[i*2+1] / 65535, 1, 1, 1, a[i] / 50);", "u[i*2] / 65535, 1 - u[i*2+1] / 65535, a[i] > 245 ? 0 : 1, a[i] === 240 ? 0 : 1, a[i] === 230 ? 0 : 1, a[i] > 225 ? 0 : a[i] / 50);");
+rep("uniform vec3 uTint, uRimCol; uniform float uFill;", "uniform vec3 uTint, uRimCol, uTeam, uSkinCol, uHairCol; uniform float uFill;");
+rep("base = texture(uTex, vUV).rgb * uTint * 0.56 * vCol;", "base = texture(uTex, vUV).rgb * 0.56 * (uTeam.r > 0.0 ? mix(uTeam, mix(uSkinCol, mix(uHairCol, uTint, vCol.b), vCol.g), vCol.r) : uTint * vCol); if (uTeam.r > 0.0) eyeMask = 0.0;");
+rep("  lit += lit * uHit * 0.35;\n  lit = applyAtmosFog(lit, vWorld, vDist * 0.78);\n  fragColor = vec4(lit, 1.0);\n}`, [\"aPos\", \"aNorm\", \"aUV\", \"aCol\", \"aPart\", ...(isWebGL2", "  lit += uTeam * (1.0 - vCol.r) * 0.045;\n  lit += lit * uHit * 0.35;\n  lit = applyAtmosFog(lit, vWorld, vDist * 0.78);\n  fragColor = vec4(lit, 1.0);\n}`, [\"aPos\", \"aNorm\", \"aUV\", \"aCol\", \"aPart\", ...(isWebGL2");
+rep("* uFill * (1.0 - sh);", "* uFill * max(1.0 - sh, step(1.01, uFill));");
+rep('getLocs(creatureProg, ["uFill",', 'getLocs(creatureProg, ["uFill","uTeam","uSkinCol","uHairCol",');
+rep("d.kind > 13 ? 0.50 : dp.girth ? 0.30 : 0);\n    gl.drawArrays(gl.TRIANGLES, 0, dp.mesh.count);\n    if (d.cut[0])", "d.kind > 13 ? 0.50 : dp.girth ? 0.30 : 0); if (d.kind === 18) { const L = MAN_LOOK[(d.p.col | 0) % MAN_LOOK.length]; gl.uniform3fv(cU.uTeam, manTeam(d)); if (BIOMES[curBiomeIdx].cave) gl.uniform1f(cU.uFill, 2.6); gl.uniform3fv(cU.uSkinCol, L[1]); gl.uniform3fv(cU.uHairCol, L[2]); }\n    gl.drawArrays(gl.TRIANGLES, 0, dp.mesh.count); if (d.kind === 18) gl.uniform3f(cU.uTeam, 0, 0, 0);\n    if (d.cut[0])");
+rep("const r = (d.kind === 2 ? 4.2 : !hunts(d.kind) ? 0.75 * d.scale : 1.45 * d.scale)", "if (d.kind === 18 && d.rider) continue;\n      const r = (d.kind === 2 ? 4.2 : d.kind === 18 ? 0.62 : !hunts(d.kind) ? 0.75 * d.scale : 1.45 * d.scale)");
+// own shadow: the same body instead of a few tubes
+rep("    const herd = beasts(); gl.useProgram(shadowCreatureProg);", "    const herd = c === 0 && ME.man && state !== \"START\" ? beasts().concat(ME.man) : beasts(); gl.useProgram(shadowCreatureProg);");
+rep("      M4.trsY(modelM, player.x, player.y, player.z, -player.yaw, 1, 1, 1);\n      gl.uniformMatrix4fv(shWU.uModel, false, modelM);\n", "      const ow = ME.man && ME.man.shown && WGUN[player.wep] || (ME.man && player.wep === 0 ? bowMesh : null); if (ME.man) modelM.set(ME.man.gun); else M4.trsY(modelM, player.x, player.y, player.z, -player.yaw, 1, 1, 1);\n      gl.uniformMatrix4fv(shWU.uModel, false, modelM);\n");
+rep("gl.bindBuffer(gl.ARRAY_BUFFER, playerShadowMesh.buf); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, playerShadowMesh.stride, 0);\n      gl.drawArrays(gl.TRIANGLES, 0, playerShadowMesh.count);", "const sm = ME.man ? ow : playerShadowMesh; if (sm) { gl.bindBuffer(gl.ARRAY_BUFFER, sm.buf); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sm.stride, 0); drawWhole(sm); }");
+// the weapons of the others with their own surface
+rep("      NET.drawMates((m, M) => { gl.uniformMatrix4fv(wU.uModel, false, M); bindMesh(m); drawWhole(m); });\n", "      gl.uniformMatrix4fv(wU.uCamRot, false, _wId); NET.drawMates((m, M) => { const g = m.tex && manReady(); gl.uniform1f(wU.uIsVM, g ? 3 : 0); if (g) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex); } gl.uniformMatrix4fv(wU.uModel, false, M); bindMesh(m); drawWhole(m); }); gl.uniform1f(wU.uIsVM, 0);\n");
+// ---- page and client ----
+net("  N.mounts = () =>", "  N.rgb = RGB; N.men = () => { if (!N.on || !N.live || !manReady()) return []; const a = []; for (const p of N.players.values()) if (p.seen && p.man) a.push(p.man); return a; };\n  N.mounts = () =>");
+net("if (p.mt) mateMount(p.mt, dt); }", "if (p.mt) mateMount(p.mt, dt); if (p.seen) stepMan(p, dt); }");
+net("(player.crouch ? 128 : 0);", "(player.crouch ? 128 : 0) | (player.reloadTimer > 0 ? 512 : 0) | (player.wep === 0 && player.charging ? 256 : 0);");
+net("p.crouch = !!(fl & 128);", "p.crouch = !!(fl & 128); p.load = !!(fl & 512); p.draw = !!(fl & 256);");
+net("  const gunPos = p => {", "  const gunPos = p => { if (p.man && p.man.muz && p.man.shown) return p.man.muz.slice();");
+net("    let bt = maxT, head = false, any = false;\n", "    let bt = maxT, head = false, any = false; const B = p.man && manReady() ? manBalls(p.man) : null;\n    if (B) { for (const [bx, by, bz, r, h] of B) { const t = raySphere(x, y, z, dir[0], dir[1], dir[2], bx, by, bz, r); if (t > 0 && t < bt) { bt = t; head = !!h; any = true; } } return any ? { t: bt, head } : null; }\n");
+net("    for (const p of N.players.values()) { if (!p.seen) continue; const sit =", "    for (const p of N.players.values()) { if (!p.seen) continue; if (p.man && manReady()) { manHeld(draw, p, guns); continue; } const sit =");
+net("  const at = (o, m, x, y, z, rx) =>", "  // the figure itself is drawn with the animals, here only what it holds\n  const strings = {}, manHeld = (draw, p, guns) => { const d = p.man; if (!d.shown) return; const h = d.held; if (h.wep !== 0 || !d.nock) return mateGun(draw, h, d.gun, guns()[h.wep] || shotgunMesh);\n    draw(bowMesh, d.gun); const n = Math.round(clamp((d.nock[2] - 0.06) / 0.42, 0, 1) * 12), k = 1 / BOW_K, m = strings[n] || (strings[n] = (() => { const mb = createMeshBuilder(false), z = d.nock[2] * k; for (const s of [-1, 1]) mb.addTube([0, s * BOW_TIP_Y, BOW_TIP_Z], [0, BOW_NOCK_Y, z], 0.0013, 0.0013, 4, skin, skin, 0); return mb.upload(); })()); draw(m, d.gun);\n    const s = h.md >> 9 & 7, am = arrowOf(NET.vs || !s ? \"\" : MODS[0][s - 1] && MODS[0][s - 1].id); draw(am, at(C, d.gun, 0, BOW_NOCK_Y, d.nock[2] * k - 0.29, 0)); };\n  const at = (o, m, x, y, z, rx) =>");
+net("    in(pid, name, c) {", "    in(pid, name, c) { needGiant(MAN, () => {});");
+net("      if (N.live) for (const p of N.players.values()) past.set(", "      needGiant(MAN, () => {}); if (N.live) for (const p of N.players.values()) past.set(");
+// a shot from a lowered weapon raises it at once, flash and tracer start at the raised barrel
+net("    const m = gunPos(p), S = () => SFX.from({ x: p.x, z: p.z });\n", "    manRaise(p); const m = gunPos(p), S = () => SFX.from({ x: p.x, z: p.z });\n");
+net("    const m = gunPos(p), S = SFX.from({ x: p.x, z: p.z }); p.fireT = 0.09;", "    manRaise(p); const m = gunPos(p), S = SFX.from({ x: p.x, z: p.z }); p.fireT = 0.09;");

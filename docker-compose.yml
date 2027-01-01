@@ -38,7 +38,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: ${APP_MEM_LIMIT:-384m}
+    mem_limit: ${APP_MEM_LIMIT:-512m}
     pids_limit: 128
     ports:
       # Nur auf dem Server selbst erreichbar. Nach außen geht es über den Reverse Proxy.
